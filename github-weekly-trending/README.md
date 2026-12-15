@@ -3,6 +3,7 @@
 GitHub 주간 트렌딩 저장소를 **이번 주 받은 스타 순**으로 10위부터 1위까지 소개하는 데스크톱용 가로형(16:9, 1920x1080 기준) HTML 모션 그래픽이다.
 왼쪽 순위표가 10위부터 한 칸씩 채워지고, 오른쪽 무대에서 저장소를 소개한 뒤 전체 순위표로 끝난다.
 이 폴더는 ETL 플랫폼 설계 문서와 무관한 별도 산출물이며, 저장소의 다른 파일을 건드리지 않는다.
+같은 형식의 월간판은 [`../github-monthly-trending/`](../github-monthly-trending/)에 있다. 두 폴더의 HTML은 `PERIOD` 한 줄과 데이터 구간만 다르고 나머지 코드는 같다.
 
 - `index.html`: 가장 최근 주차
 - `YYYY-MM-DD.html`: 주차별 보관본 (파일 이름은 기준일)
@@ -42,7 +43,7 @@ GitHub 주간 트렌딩 저장소를 **이번 주 받은 스타 순**으로 10�
    - `desc`: 한두 문장, 80자 안팎 (세 줄을 넘으면 글자가 작아지고, 그래도 넘치면 잘린다)
    - `motif`: 카드 그림. `funnel`, `shield`, `wireframe`, `chat`, `tree`, `graph`, `rewind`, `bars`(+`motifLabels` 3개), `layers`, `fleet`, `terminal`, `chip`, `database`, `lock`, `spark`, `cube` 중 내용에 가장 가까운 것. 한 주 안에서 되도록 겹치지 않게 한다
 4. **파일 만들기.** `index.html`을 복사해 `// ===== DATA:BEGIN =====`와 `// ===== DATA:END =====` 사이만 바꾼다.
-   `SNAPSHOT`은 `YYYY.MM.DD`, `REPOS`는 **10위부터 1위 순서**로 정확히 10개다. `LANG`에 없는 언어가 나오면 색을 한 줄 추가한다.
+   `SNAPSHOT`은 `YYYY.MM.DD`, `REPOS`는 **10위부터 1위 순서**로 정확히 10개다. 데이터 구간 바로 위의 `PERIOD = 'weekly'`는 바꾸지 않는다. `LANG`에 없는 언어가 나오면 색을 한 줄 추가한다.
    그 밖의 코드, 디자인, 타이밍, 자동 재생·반복 동작은 바꾸지 않는다.
 5. **저장.** 결과를 `YYYY-MM-DD.html`(기준일)로 저장하고 `index.html`에도 같은 내용을 덮어쓴다. 이 README의 보관 목록 맨 위에 한 줄을 추가한다.
 6. **검증.** 스크립트 문법을 확인한다(예: `node -e`로 `<script>` 내용을 `new Function`에 넣기). 헤드리스 브라우저가 있으면 `window.__motion.frame(t)`(1920x1080 JPEG)로 순위 장면 두세 개와 마지막 순위표를 그려 글자가 넘치거나 겹치지 않는지 본다. 장면 시작 시각은 `window.__motion.scenes`에 있다. 수치는 수집한 원본과 다시 대조한다.

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub 월간 트렌딩 TOP 10 모션 그래픽</title>
+<meta name="claude:search" content="GitHub 월간 트렌딩 저장소를 이번 달 스타 증가 순으로 10위부터 1위까지 소개하는 데스크톱용 가로형(16:9) HTML 모션 그래픽. 왼쪽 순위표가 한 칸씩 채워지고 오른쪽 무대에 저장소 이름, 소개, 스타 수가 나온다. 열면 바로 재생되고 끝나면 처음부터 반복한다. 일시정지, 순위 건너뛰기, 방향키 조작, 전체 화면, 저장소 열기를 할 수 있다. 검은 배경에 순위마다 색이 바뀌는 네온 카운트다운 영상, 리더보드 쇼.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap">
+<style>
+/* 한 화면 앱: 16:9 캔버스 무대(왼쪽 순위표 + 오른쪽 소개 무대) + 아래 재생 막대. 검은 무대 위에 순위마다 바뀌는 네온 색 한 쌍 */
+:root{--bg:#06070D;--panel:#0E1020;--ink:#F7F7FB;--mute:#9AA0BC;--hot:#FFD23F;--hot2:#FF4D8D;--line:rgba(247,247,251,.16);
+  --kr:Pretendard,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--kr);display:flex;flex-direction:column;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{flex:1;min-height:0;display:grid;place-items:center;padding:14px 16px 6px}
+#cv{border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 20px 80px rgba(0,0,0,.6);cursor:pointer;display:block}
+</style>
+<main class="stage" id="stage">
+  <canvas id="cv" width="1920" height="1080" role="img" aria-label="GitHub 월간 트렌딩 TOP 10 카운트다운 모션 그래픽"></canvas>
+</main>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;padding:8px 16px 14px;max-width:1500px;width:100%;margin:0 auto;box-sizing:border-box;flex-wrap:wrap}
+.bar button,.bar a{font:700 13px var(--kr);color:var(--ink);background:transparent;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(247,247,251,.28);text-decoration:none}
+.bar button:hover,.bar a:hover{background:rgba(247,247,251,.1)}
+.bar #play{color:#14060C;background:linear-gradient(90deg,var(--hot),var(--hot2));box-shadow:none;min-width:84px}
+.bar :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chapters{flex:1 1 320px;min-width:0;display:flex;gap:4px;align-items:center}
+.chapters button{flex:1;min-width:0;height:26px;padding:0;border-radius:6px;box-shadow:none;position:relative;background:transparent}
+.chapters button::before,.chapters button i{content:"";position:absolute;left:0;top:10px;height:6px;border-radius:3px}
+.chapters button::before{right:0;background:rgba(247,247,251,.18)}
+.chapters button i{width:var(--p,0%);background:linear-gradient(90deg,var(--hot),var(--hot2))}
+.chapters button:hover::before{background:rgba(247,247,251,.4)}
+.bar output{font:500 12px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.keys{font:500 12px var(--kr);color:var(--mute);margin:0;padding:0 16px 10px;text-align:center}
+@media (max-width:700px){.keys{display:none}.bar{gap:8px}}
+</style>
+<div class="bar">
+  <button id="play" type="button">일시정지</button>
+  <button id="prev" type="button" aria-label="이전 순위">◀ 이전</button>
+  <button id="next" type="button" aria-label="다음 순위">다음 ▶</button>
+  <div class="chapters" id="chapters" role="group" aria-label="장면 이동"></div>
+  <output id="clock">0:00 / 0:00</output>
+  <a id="open" href="https://github.com/trending?since=monthly" target="_blank" rel="noopener">GitHub에서 열기 ↗</a>
+  <button id="loop" type="button" aria-pressed="true">반복 켬</button>
+  <button id="full" type="button">전체 화면</button>
+</div>
+<p class="keys">열면 바로 재생되고 끝나면 처음부터 반복합니다 · 스페이스: 재생/일시정지 · ← →: 이전/다음 순위 · F: 전체 화면</p>
+
+<script>
+(() => {
+'use strict';
+const W = 1920, H = 1080, RAIL = 420, AX = 486, BX = 1056, BW = 784, MC = (RAIL + W) / 2;
+const INK = '#F7F7FB', MUTE = '#9AA0BC', BG = '#06070D', SOFT = '#C9CDE0';
+const KR = 'Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
+const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
+const LANG = {TypeScript:'#3178C6', JavaScript:'#F1E05A', Python:'#4B8BBE', Rust:'#DEA584', 'C++':'#F34B7D', Go:'#00ADD8', Shell:'#89E051', Java:'#B07219', C:'#A8B9CC', 'C#':'#178600', Swift:'#F05138', Kotlin:'#A97BFF', Zig:'#EC915C', 'Jupyter Notebook':'#DA5B0B', HTML:'#E34C26'};
+const HOT = ['#FFD23F', '#FF4D8D'];
+// 순위별 네온 색 한 쌍
+const TH = {10:['#22D3EE','#3B82F6'], 9:['#FB7185','#F97316'], 8:['#A78BFA','#EC4899'], 7:['#34D399','#22D3EE'], 6:['#FBBF24','#F97316'],
+            5:['#60A5FA','#A78BFA'], 4:['#F472B6','#C084FC'], 3:['#FB923C','#FACC15'], 2:['#BFD4FF','#67E8F9'], 1:['#FFD23F','#FF6B3D']};
+
+const PERIOD = 'monthly'; // 'weekly'(주간) 또는 'monthly'(월간). 폴더마다 고정이며 갱신할 때 바꾸지 않는다
+// ===== DATA:BEGIN =====  갱신할 때 이 구간만 바꾼다 (README의 갱신 절차 참고)
+// SNAPSHOT: 기준일. REPOS: 기간 중 받은 스타 순 10위 → 1위 순서(주간은 week, 월간은 month 필드에 받은 스타 수). head의 [ ] 안은 자막 강조 구간(최대 2줄, \n으로 줄바꿈)
+// motif: funnel, shield, wireframe, chat, tree, graph, rewind, bars(motifLabels 3개), layers, fleet, terminal, chip, database, lock, spark, cube
+const SNAPSHOT = '2026.12.14';
+const REPOS = [
+ {rank:10, owner:'kajisho5', name:'ffmpeg-skill', lang:'Python', month:11037, total:16732, chip:'에이전트용 영상 편집', motif:'layers',
+  head:'코딩 에이전트를 위한\n[로컬 영상 편집기]',
+  desc:'FFmpeg 도구 41개를 MCP 서버로 묶어 자르기, 자막, 리프레임, 음량 보정, 플랫폼별 내보내기를 처리. 클라우드도 API 키도 필요 없음.'},
+ {rank:9, owner:'jingyaogong', name:'minimind', lang:'Python', month:11869, total:76954, chip:'LLM 학습', motif:'chip',
+  head:'[두 시간이면] 나만의\n64M LLM을 처음부터',
+  desc:'64M 크기 언어 모델을 밑바닥부터 2시간 만에 학습시켜 보는 프로젝트.'},
+ {rank:8, owner:'anthropics', name:'skills', lang:'Python', month:14288, total:208077, chip:'에이전트 스킬', motif:'cube',
+  head:'[Agent Skills]의\n공개 저장소',
+  desc:'Agent Skills를 모아 둔 Anthropic의 공개 저장소.'},
+ {rank:7, owner:'HKUDS', name:'CLI-Anything', lang:'Python', month:14691, total:73534, chip:'에이전트 네이티브 CLI', motif:'terminal',
+  head:'모든 소프트웨어를\n[에이전트 네이티브]로',
+  desc:'"모든 소프트웨어를 에이전트 네이티브로"를 내건 CLI-Anything. 허브는 CLI-Hub(clianything.cc).'},
+ {rank:6, owner:'mvanhorn', name:'last30days-skill', lang:'Python', month:16915, total:84457, chip:'에이전트 소셜 검색', motif:'rewind',
+  head:'[최근 30일]의 화제를\n에이전트가 조사',
+  desc:'Reddit, X, YouTube, TikTok, HN, Polymarket 등 15개 이상 소스에서 어떤 주제든 조사하는 AI 에이전트 스킬.'},
+ {rank:5, owner:'obra', name:'superpowers', lang:'Shell', month:24211, total:337863, chip:'에이전트 스킬 프레임워크', motif:'spark',
+  head:'[스킬 프레임워크]이자\n소프트웨어 개발 방법론',
+  desc:'에이전트 스킬 프레임워크와 소프트웨어 개발 방법론을 함께 제시하는 프로젝트.'},
+ {rank:4, owner:'elementalsouls', name:'Claude-BugHunter', lang:'Python', month:32751, total:38416, chip:'보안 · 버그 헌팅', motif:'shield',
+  head:'Claude Code용\n[버그 헌팅 스킬 묶음]',
+  desc:'스킬 85개, 슬래시 명령 16개, 공개된 리포트 패턴 681건을 24개 핵심 취약점 유형으로 정리한 버그 헌팅·레드팀용 묶음.'},
+ {rank:3, owner:'BaaRai', name:'ARTEX', lang:'Go', month:37476, total:41532, chip:'보안 · 침투 테스트', motif:'lock',
+  head:'[AI 자율 침투 테스트]\n시스템',
+  desc:'셀프 호스팅, 모델 비종속, 증거 기반 결과를 내세운 침투 테스트 시스템. Autumn-27/ARTEX의 커뮤니티 후속판(AGPL-3.0).'},
+ {rank:2, owner:'pingdotgg', name:'t3code', lang:'TypeScript', month:40460, total:100607, chip:'코딩 에이전트 원격 조작', motif:'wireframe',
+  head:'PC든 폰이든 어디서나\n[Claude Code와 Codex 조종]',
+  desc:'Claude Code, Codex 등을 어떤 컴퓨터나 휴대폰에서든 다루게 해 주는 도구.'},
+ {rank:1, owner:'stablyai', name:'orca', lang:'TypeScript', month:56134, total:182821, chip:'에이전트 오케스트레이션', motif:'fleet',
+  head:'내 구독 그대로,\n[에이전트 함대]를 굴린다',
+  desc:'Claude Code, Grok, Agy, Codex 등 이미 쓰는 구독으로 여러 봇을 동시에 운영. 데스크톱, 모바일, 원격 런타임 지원.'}
+];
+// ===== DATA:END =====
+const P = PERIOD === 'monthly' ? {tag:'MONTHLY', span:'이번 달', board:'월간', since:'monthly'} : {tag:'WEEKLY', span:'이번 주', board:'주간', since:'weekly'};
+for (const r of REPOS) r.gain = r.week ?? r.month ?? 0; // 기간 중 받은 스타
+const SCALE_MAX = Math.max(5000, Math.ceil(Math.max(...REPOS.map(r => r.gain)) * 1.005 / 5000) * 5000); // 막대의 눈금 끝
+
+// ── 타임라인 ─────────────────────────────────────────────
+const TEASE = 1.5, SH = .35;
+const SCENES = [{type:'intro', d:4.5, label:'인트로'}];
+for (const r of REPOS) SCENES.push({type:'rank', r, d: r.rank === 1 ? 7.5 + TEASE : 5, label: `${r.rank}위 ${r.name}`});
+SCENES.push({type:'outro', d:9, label:'전체 순위표'});
+let acc = 0; for (const s of SCENES) { s.t0 = acc; acc += s.d; }
+const DURATION = acc;
+const sceneOf = r => SCENES[11 - r.rank];
+const revealAt = r => sceneOf(r).t0 + SH + (r.rank === 1 ? TEASE : 0);
+const themeOf = s => s.type === 'rank' ? TH[s.r.rank] : HOT;
+
+// ── 도우미 ───────────────────────────────────────────────
+const cv = document.getElementById('cv');
+let ctx = cv.getContext('2d'), K = 1;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const eIn = x => Math.pow(clamp(x), 3);
+const eBack = (x, c = 1.7) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const font = (w, px, fam, c = ctx) => { c.font = `${w} ${px}px ${fam}`; };
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function fit(text, w, maxPx, minPx, weight, fam, c = ctx) { let px = maxPx; font(weight, px, fam, c); while (px > minPx && c.measureText(text).width > w) { px -= 2; font(weight, px, fam, c); } return px; }
+function wrap(text, maxW) { const out = []; let cur = ''; for (const w of text.split(' ')) { const t = cur ? cur + ' ' + w : w; if (!cur || ctx.measureText(t).width <= maxW) cur = t; else { out.push(cur); cur = w; } } if (cur) out.push(cur); return out; }
+function star(c, cx, cy, R, rot = -Math.PI / 2) { c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? R * .44 : R, a = rot + i * Math.PI / 5; c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); } c.closePath(); }
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function hgrad(c, x0, x1, a, b) { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+function off(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function blob(x, y, r, col, a) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
+function rays(cx, cy, R, n, rot, col, a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, cy); ctx.rotate(rot);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g;
+  for (let i = 0; i < n; i++) { const a0 = i * 6.2832 / n, a1 = a0 + 3.1416 / n; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a0) * R, Math.sin(a0) * R); ctx.lineTo(Math.cos(a1) * R, Math.sin(a1) * R); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+// 아래에서 밀려 올라오는 글자 (마스크 리빌)
+function reveal(p, x, top, w, h, fn) { if (p <= 0) return; ctx.save(); ctx.beginPath(); ctx.rect(x - 12, top, w + 24, h); ctx.clip(); ctx.translate(0, (1 - p) * h); fn(); ctx.restore(); }
+// head 한 줄을 강조/비강조 구간으로 나눈다
+function runs(line) { const out = []; let buf = '', hl = false; for (const ch of line) { if (ch === '[' || ch === ']') { if (buf) out.push({s: buf, hl}); buf = ''; hl = ch === '['; } else buf += ch; } if (buf) out.push({s: buf, hl}); return out; }
+for (const r of REPOS) r.headRuns = r.head.split('\n').map(runs);
+
+// ── 미리 그려 두는 레이어 ─────────────────────────────────
+let cache = {};
+function gridLayer() {
+  if (cache.grid) return cache.grid;
+  const c = off(W, H), x = c.getContext('2d');
+  x.fillStyle = 'rgba(247,247,251,.09)';
+  for (let j = 28; j < H; j += 44) for (let i = 28; i < W; i += 44) { x.beginPath(); x.arc(i, j, 1.5, 0, 6.2832); x.fill(); }
+  const g = x.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.66)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  return cache.grid = c;
+}
+// 저장소마다 다른 그림 (지름 340 안쪽, 원점 중심)
+const MOTIF = {
+  funnel(x) { for (let i = 0; i < 5; i++) { const w = 310 - i * 56; x.beginPath(); x.moveTo(-w / 2, -140 + i * 46); x.lineTo(w / 2, -140 + i * 46); x.stroke(); } rr(x, -48, 92, 96, 58, 14); x.fill(); },
+  shield(x) { x.beginPath(); x.arc(0, 0, 132, 0, 6.2832); x.stroke(); for (const [a, b] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { x.beginPath(); x.moveTo(a * 96, b * 96); x.lineTo(a * 172, b * 172); x.stroke(); }
+    x.beginPath(); x.moveTo(0, -72); x.lineTo(58, -48); x.lineTo(58, 6); x.quadraticCurveTo(52, 58, 0, 80); x.quadraticCurveTo(-52, 58, -58, 6); x.lineTo(-58, -48); x.closePath(); x.fill(); },
+  wireframe(x) { rr(x, -170, -132, 340, 264, 22); x.stroke(); x.beginPath(); x.moveTo(-170, -78); x.lineTo(170, -78); x.stroke(); rr(x, -142, -50, 118, 154, 12); x.stroke();
+    for (const y of [-34, 2, 38]) { x.beginPath(); x.moveTo(8, y); x.lineTo(140 - (y > 0 ? 50 : 0), y); x.stroke(); } rr(x, 8, 64, 118, 42, 21); x.fill(); },
+  chat(x) { rr(x, -172, -134, 236, 112, 34); x.stroke(); x.beginPath(); x.moveTo(-120, -22); x.lineTo(-132, 16); x.lineTo(-84, -22); x.stroke();
+    rr(x, -56, 22, 228, 112, 34); x.fill(); x.save(); x.fillStyle = BG; x.shadowBlur = 0; for (const dx of [10, 58, 106]) { x.beginPath(); x.arc(dx, 78, 13, 0, 6.2832); x.fill(); } x.restore(); },
+  tree(x) { rr(x, -172, -146, 96, 62, 12); x.fill(); x.beginPath(); x.moveTo(-124, -84); x.lineTo(-124, 118); x.stroke();
+    [-28, 45, 118].forEach((y, i) => { x.beginPath(); x.moveTo(-124, y); x.lineTo(-52, y); x.stroke(); rr(x, -52, y - 29, 104, 58, 12); x.stroke(); if (i < 2) { x.beginPath(); x.moveTo(52, y); x.lineTo(100, y); x.stroke(); rr(x, 100, y - 21, 72, 42, 10); x.fill(); } }); },
+  graph(x) { const P = [[-132, -92], [28, -134], [142, -14], [-38, 28], [62, 124], [-142, 112]], E = [[0, 1], [1, 2], [0, 3], [1, 3], [2, 3], [3, 4], [3, 5], [2, 4]];
+    for (const [a, b] of E) { x.beginPath(); x.moveTo(P[a][0], P[a][1]); x.lineTo(P[b][0], P[b][1]); x.stroke(); }
+    P.forEach((p, i) => { x.beginPath(); x.arc(p[0], p[1], i === 3 ? 34 : 22, 0, 6.2832); if (i === 3) x.fill(); else { x.save(); x.fillStyle = '#0C0E1A'; x.shadowBlur = 0; x.fill(); x.restore(); x.stroke(); } }); },
+  rewind(x) { for (const r of [58, 104, 150]) { x.beginPath(); x.arc(0, 0, r, -3.6, 1.0); x.stroke(); } x.beginPath(); x.arc(0, 0, 20, 0, 6.2832); x.fill();
+    const ax = Math.cos(-3.6) * 150, ay = Math.sin(-3.6) * 150; x.beginPath(); x.moveTo(ax - 34, ay - 4); x.lineTo(ax + 6, ay + 40); x.lineTo(ax + 26, ay - 20); x.closePath(); x.fill(); },
+  bars(x, r) { (r.motifLabels || ['', '', '']).forEach((l, i) => { const bx = -140 + i * 100, h = [250, 178, 112][i]; rr(x, bx, 120 - h, 80, h, 14); x.stroke(); x.save(); x.globalAlpha = .9; rr(x, bx + 12, 120 - h + 12 + h * .25 * i, 56, h - 24 - h * .25 * i, 8); x.fill(); x.restore();
+      x.save(); x.shadowBlur = 0; x.fillStyle = INK; x.textAlign = 'center'; font(700, 26, MONO, x); x.fillText(l, bx + 40, 162); x.restore(); }); },
+  layers(x) { x.lineWidth = 30; for (let k = 0; k < 4; k++) { x.globalAlpha = 1 - k * .2; x.beginPath(); for (let i = 0; i <= 34; i++) { const px = -170 + i * 10, py = -108 + k * 72 + Math.sin(i * .37 + k * 1.3) * 18; x[i ? 'lineTo' : 'moveTo'](px, py); } x.stroke(); } x.globalAlpha = 1; },
+  fleet(x) { for (const [px, py, s] of [[0, -120, 1.5], [-78, -40, 1], [78, -40, 1], [-156, 36, .8], [0, 14, .8], [156, 36, .8]]) { x.beginPath(); x.moveTo(px, py - 34 * s); x.lineTo(px + 28 * s, py + 26 * s); x.lineTo(px, py + 12 * s); x.lineTo(px - 28 * s, py + 26 * s); x.closePath(); x.fill(); }
+    for (const y of [112, 152]) { x.beginPath(); for (let i = 0; i <= 34; i++) x[i ? 'lineTo' : 'moveTo'](-170 + i * 10, y + Math.sin(i * .6 + y) * 9); x.stroke(); } },
+  terminal(x) { rr(x, -170, -130, 340, 260, 22); x.stroke(); x.beginPath(); x.moveTo(-120, -60); x.lineTo(-70, -20); x.lineTo(-120, 20); x.stroke(); x.beginPath(); x.moveTo(-40, 24); x.lineTo(60, 24); x.stroke(); x.beginPath(); x.moveTo(-120, 76); x.lineTo(110, 76); x.stroke(); },
+  chip(x) { rr(x, -100, -100, 200, 200, 22); x.stroke(); rr(x, -48, -48, 96, 96, 12); x.fill(); for (const v of [-56, 0, 56]) for (const [a, b] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { x.beginPath(); x.moveTo(a ? a * 104 : v, b ? b * 104 : v); x.lineTo(a ? a * 160 : v, b ? b * 160 : v); x.stroke(); } },
+  database(x) { for (const y of [-110, -20, 70]) { x.beginPath(); x.ellipse(0, y, 140, 42, 0, 0, 6.2832); x.stroke(); } x.beginPath(); x.moveTo(-140, -110); x.lineTo(-140, 70); x.moveTo(140, -110); x.lineTo(140, 70); x.stroke(); x.beginPath(); x.ellipse(0, 70, 140, 42, 0, 0, 3.1416); x.stroke(); x.beginPath(); x.ellipse(0, -110, 80, 20, 0, 0, 6.2832); x.fill(); },
+  lock(x) { x.beginPath(); x.arc(0, -40, 78, 3.1416, 0); x.lineTo(78, 10); x.moveTo(-78, -40); x.lineTo(-78, 10); x.stroke(); rr(x, -120, 0, 240, 160, 26); x.fill(); x.save(); x.fillStyle = BG; x.shadowBlur = 0; x.beginPath(); x.arc(0, 66, 24, 0, 6.2832); x.fill(); x.fillRect(-9, 70, 18, 52); x.restore(); },
+  spark(x) { for (const [cx, cy, R] of [[-20, 0, 150], [118, -112, 52], [112, 112, 36]]) { x.beginPath(); for (let i = 0; i < 8; i++) { const rad = i % 2 ? R * .26 : R, a = i * Math.PI / 4 - Math.PI / 2; x[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } x.closePath(); x.fill(); } },
+  cube(x) { const P = [[0, -150], [130, -75], [130, 75], [0, 150], [-130, 75], [-130, -75]]; x.beginPath(); P.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.closePath(); x.stroke(); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 150); x.moveTo(0, 0); x.lineTo(130, -75); x.moveTo(0, 0); x.lineTo(-130, -75); x.stroke(); x.beginPath(); x.moveTo(0, 0); x.lineTo(130, -75); x.lineTo(0, -150); x.lineTo(-130, -75); x.closePath(); x.globalAlpha = .55; x.fill(); x.globalAlpha = 1; }
+};
+// 원형 메달: 순위 색 고리 안에 저장소 그림
+const MR = 130, MP = 70;
+function medal(r) {
+  const key = 'md' + r.rank; if (cache[key]) return cache[key];
+  const [c1, c2] = TH[r.rank], S = (MR + MP) * 2, c = off(S, S), x = c.getContext('2d');
+  x.translate(S / 2, S / 2);
+  x.save(); x.shadowColor = rgba(c1, .9); x.shadowBlur = 50; x.fillStyle = '#0B0D1A'; x.beginPath(); x.arc(0, 0, MR, 0, 6.2832); x.fill(); x.restore();
+  const rg = x.createRadialGradient(-30, -40, 0, 0, 0, MR); rg.addColorStop(0, rgba(c1, .34)); rg.addColorStop(1, rgba(c2, .06)); x.fillStyle = rg; x.beginPath(); x.arc(0, 0, MR, 0, 6.2832); x.fill();
+  const sg = x.createLinearGradient(-MR, -MR, MR, MR); sg.addColorStop(0, c1); sg.addColorStop(1, c2);
+  x.strokeStyle = sg; x.lineWidth = 7; x.beginPath(); x.arc(0, 0, MR - 3, 0, 6.2832); x.stroke();
+  x.save(); x.scale(.5, .5); x.strokeStyle = sg; x.fillStyle = sg; x.lineWidth = 11; x.lineCap = 'round'; x.lineJoin = 'round'; x.shadowColor = c1; x.shadowBlur = 30; x.textBaseline = 'alphabetic';
+  (MOTIF[r.motif] || MOTIF.graph)(x, r); x.restore();
+  return cache[key] = c;
+}
+function drawMedal(r, cx, cy, radius, rot = 0) { const m = medal(r), s = radius / MR; ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(s, s); ctx.drawImage(m, -m.width / 2, -m.height / 2); ctx.restore(); }
+// 거대한 순위 숫자: 채운 것과 윤곽선(잔상용) 두 장
+const NW = 720, NH = 600, NB = 500;
+function numeral(r, outline) {
+  const key = (outline ? 'no' : 'nf') + r.rank; if (cache[key]) return cache[key];
+  const [c1, c2] = TH[r.rank], c = off(NW, NH), x = c.getContext('2d'), txt = String(r.rank);
+  fit(txt, 540, 500, 300, 900, KR, x); x.textBaseline = 'alphabetic'; x.lineJoin = 'round'; c.tw = x.measureText(txt).width;
+  const g = x.createLinearGradient(0, 120, 0, NB); g.addColorStop(0, c1); g.addColorStop(1, c2);
+  if (outline) { x.strokeStyle = c1; x.lineWidth = 4; x.strokeText(txt, 60, NB); }
+  else { x.shadowColor = rgba(c1, .8); x.shadowBlur = 60; x.fillStyle = g; x.fillText(txt, 60, NB); x.shadowBlur = 0; x.globalCompositeOperation = 'source-atop'; const hl = x.createLinearGradient(0, 100, NW, NB); hl.addColorStop(.35, 'rgba(255,255,255,0)'); hl.addColorStop(.5, 'rgba(255,255,255,.35)'); hl.addColorStop(.65, 'rgba(255,255,255,0)'); x.fillStyle = hl; x.fillRect(0, 0, NW, NH); }
+  return cache[key] = c;
+}
+
+// ── 배경과 전환 ───────────────────────────────────────────
+const SPARK = (() => { const r = rng(20261214), a = []; for (let i = 0; i < 90; i++) a.push({x:r() * W, y:r() * H, s:2 + r() * 5, v:50 + r() * 200, p:r() * 6.28, k:r() < .5}); return a; })();
+function background(t, c1, c2, boost = 1) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  blob(MC - 420 + Math.sin(t * .5) * 260, 380 + Math.cos(t * .4) * 180, 820, c1, .30 * boost);
+  blob(MC + 420 + Math.cos(t * .45 + 1) * 280, 760 + Math.sin(t * .5) * 180, 860, c2, .26 * boost);
+  blob(MC + Math.sin(t * .8 + 2) * 420, 540, 480, c1, .10 * boost);
+  ctx.restore();
+  ctx.drawImage(gridLayer(), 0, 0);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const s of SPARK) { const y = ((s.y - t * s.v) % H + H) % H; ctx.globalAlpha = .12 + .4 * (.5 + .5 * Math.sin(t * 3 + s.p)); ctx.fillStyle = s.k ? c1 : c2; ctx.fillRect(s.x + Math.sin(t + s.p) * 20, y, s.s * .6, s.s * 4); }
+  // 가로로 스치는 빛줄기
+  for (let i = 0; i < 5; i++) { const sp = 900 + i * 260, x = ((t * sp + i * 700) % (W + 1400)) - 700, y = 130 + i * 205 + Math.sin(i * 9) * 40; const g = hgrad(ctx, x, x + 520, rgba(i % 2 ? c2 : c1, 0), rgba(i % 2 ? c2 : c1, .5)); ctx.globalAlpha = .5; ctx.fillStyle = g; ctx.fillRect(x, y, 520, 2); }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+// 셔터: 다섯 줄의 색 띠가 화면을 덮었다가(p 0→.5) 지나가며 다음 장면을 연다(p .5→1)
+function shutter(p, c1, c2, x0) {
+  if (p <= 0 || p >= 1) return;
+  const RW = W - x0, bh = H / 5;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, RW, H); ctx.clip();
+  for (let i = 0; i < 5; i++) {
+    const pi = clamp((p - i * .03) / .88), e = pi * pi * (3 - 2 * pi), x = x0 - 2 * RW + 3 * RW * e;
+    ctx.fillStyle = i % 2 ? hgrad(ctx, x, x + 2 * RW, c2, c1) : hgrad(ctx, x, x + 2 * RW, c1, c2); ctx.fillRect(x, i * bh, 2 * RW, bh + 1);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x + 2 * RW - 10, i * bh, 10, bh + 1); ctx.fillRect(x, i * bh, 6, bh + 1);
+  }
+  ctx.restore();
+}
+function burst(lt, t0, cx, cy, n, cols, seed, spread = 1) {
+  const R = rng(seed); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const ang = R() * 6.2832, dist = (200 + R() * 640) * spread, size = 8 + R() * 20, delay = R() * .5 * spread, q = clamp((lt - t0 - delay) / (1.1 + spread * .5));
+    if (q <= 0 || q >= 1) continue;
+    const e = eOut(q); ctx.globalAlpha = 1 - q; ctx.fillStyle = cols[i % cols.length];
+    star(ctx, cx + Math.cos(ang) * dist * e, cy + Math.sin(ang) * dist * e + 300 * q * q * spread, size, ang + q * 6); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ── 왼쪽 순위표 (1위가 맨 위, 아래에서부터 채워진다) ───────
+function rail(t, cur) {
+  ctx.save(); ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = 'rgba(8,9,18,.82)'; ctx.fillRect(0, 0, RAIL, H);
+  ctx.fillStyle = 'rgba(247,247,251,.12)'; ctx.fillRect(RAIL - 2, 0, 2, H);
+  ctx.textAlign = 'left'; font(700, 22, MONO); ctx.fillStyle = HOT[0]; ctx.fillText(('GITHUB TRENDING · ' + P.tag), 36, 64);
+  font(900, 46, KR); ctx.fillStyle = INK; ctx.fillText(P.board + ' TOP 10', 34, 118);
+  font(500, 22, KR); ctx.fillStyle = MUTE; ctx.fillText(`${SNAPSHOT} 기준 · ${P.span} 받은 스타 순`, 36, 156);
+  for (const r of REPOS) {
+    const [c1, c2] = TH[r.rank], top = 190 + (r.rank - 1) * 86, ra = revealAt(r), q = clamp((t - ra) / .45), on = t >= ra, active = on && cur === r.rank;
+    if (active) { ctx.fillStyle = hgrad(ctx, 0, RAIL, rgba(c1, .34), rgba(c1, .05)); ctx.fillRect(0, top, RAIL - 2, 82); ctx.fillStyle = c1; ctx.fillRect(0, top, 7, 82); }
+    if (on && q < 1) { ctx.fillStyle = `rgba(255,255,255,${(1 - q) * .55})`; ctx.fillRect(0, top, RAIL - 2, 82); }
+    ctx.textAlign = 'left'; font(800, 30, MONO); ctx.fillStyle = on ? c1 : 'rgba(154,160,188,.55)'; ctx.fillText(String(r.rank).padStart(2, '0'), 34, top + 44);
+    if (!on) { ctx.fillStyle = 'rgba(247,247,251,.09)'; rr(ctx, 96, top + 22, 150 + (r.rank * 37) % 70, 16, 8); ctx.fill(); rr(ctx, 96, top + 54, 290, 6, 3); ctx.fill(); continue; }
+    ctx.save(); ctx.globalAlpha = eOut(q); ctx.translate((1 - eOut(q)) * 30, 0);
+    font(800, 26, KR); ctx.textAlign = 'right'; ctx.fillStyle = active ? INK : SOFT; const num = '+' + fmt(r.gain); ctx.fillText(num, 388, top + 42);
+    const nw = ctx.measureText(num).width; ctx.textAlign = 'left';
+    fit(r.name, 290 - nw - 16, 25, 16, 700, MONO); ctx.fillStyle = active ? INK : SOFT; ctx.fillText(r.name, 96, top + 41);
+    ctx.fillStyle = 'rgba(247,247,251,.10)'; rr(ctx, 96, top + 56, 292, 7, 3.5); ctx.fill();
+    ctx.fillStyle = hgrad(ctx, 96, 388, c1, c2); rr(ctx, 96, top + 56, Math.max(7, 292 * r.gain / SCALE_MAX * eOut((t - ra - .15) / 1.2)), 7, 3.5); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ── 인트로 (전체 화면) ────────────────────────────────────
+function intro(lt, d) {
+  ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const sl = clamp((lt - .86) / .3), sh = lt > .86 && sl < 1 ? 14 * (1 - sl) : 0; ctx.translate(Math.sin(lt * 95) * sh, Math.cos(lt * 71) * sh);
+  const OX = 1530, OY = 540, OR = 300;
+  rays(OX, OY, 1500, 16, lt * .3, HOT[0], .15 * eOut((lt - .6) / .6));
+  const L = 130;
+  reveal(eOut((lt - .15) / .45), L, 244, 900, 60, () => { font(800, 38, MONO); ctx.fillStyle = HOT[0]; ctx.fillText(('GITHUB TRENDING · ' + P.tag), L, 290); });
+  reveal(eOut((lt - .3) / .5), L, 320, 1060, 160, () => { font(900, 128, KR); ctx.fillStyle = INK; ctx.fillText(P.span + ' 스타 급상승', L - 4, 446); });
+  const p = eOut((lt - .68) / .2); if (p > 0) { ctx.save(); ctx.globalAlpha = p; ctx.translate(L - 14, 760); const s = 2 - p; ctx.scale(s, s); font(900, 300, KR); ctx.fillStyle = hgrad(ctx, 0, 980, HOT[0], HOT[1]); ctx.fillText('TOP 10', 0, 0); ctx.restore(); }
+  let a = eOut((lt - 1.1) / .4); if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = HOT[1]; ctx.fillRect(L, 806, 150 * a, 8); font(700, 40, KR); ctx.fillStyle = INK; ctx.fillText(`10위부터 1위까지, ${P.span} 받은 스타 순 카운트다운`, L, 880 + (1 - a) * 20); ctx.restore(); }
+  a = eOut((lt - 1.35) / .4); if (a > 0) { ctx.save(); ctx.globalAlpha = a; font(500, 28, MONO); ctx.fillStyle = MUTE; ctx.fillText(`${SNAPSHOT} 기준 · github.com/trending`, L, 936); ctx.restore(); }
+  // 궤도를 도는 메달 열 개
+  a = eOut((lt - .9) / .6); ctx.save(); ctx.globalAlpha = a * .6; ctx.strokeStyle = 'rgba(247,247,251,.3)'; ctx.lineWidth = 2; ctx.setLineDash([4, 14]); ctx.beginPath(); ctx.arc(OX, OY, OR, lt * .2, lt * .2 + 6.2832); ctx.stroke(); ctx.restore();
+  const cp = eBack((lt - .8) / .6); if (cp > 0) { ctx.save(); ctx.globalAlpha = clamp(cp); blob(OX, OY, 260, HOT[0], .35); ctx.translate(OX, OY); ctx.scale(cp, cp); const g = ctx.createLinearGradient(-110, -110, 110, 110); g.addColorStop(0, HOT[0]); g.addColorStop(1, HOT[1]); ctx.fillStyle = g; star(ctx, 0, 0, 118, -Math.PI / 2 + lt * .5); ctx.fill(); ctx.restore(); }
+  REPOS.forEach((r, i) => {
+    const q = eBack((lt - 1.15 - i * .08) / .5); if (q <= 0) return;
+    const ang = -Math.PI / 2 + i * .62832 + lt * .28, mx = OX + Math.cos(ang) * OR * (2 - q), my = OY + Math.sin(ang) * OR * (2 - q);
+    ctx.save(); ctx.globalAlpha = clamp(q * 1.5); drawMedal(r, mx, my, 66 * q);
+    ctx.fillStyle = TH[r.rank][0]; ctx.beginPath(); ctx.arc(mx + 50, my - 50, 21, 0, 6.2832); ctx.fill(); font(800, 22, MONO); ctx.fillStyle = '#0A0B14'; ctx.textAlign = 'center'; ctx.fillText(String(r.rank), mx + 50, my - 42); ctx.restore();
+  });
+  ctx.restore();
+}
+
+// ── 순위 장면 (오른쪽 무대) ───────────────────────────────
+function rankScene(s, lt0, d0) {
+  const r = s.r, one = r.rank === 1, top3 = r.rank <= 3, [c1, c2] = TH[r.rank];
+  let lt = lt0, d = d0;
+  ctx.save(); ctx.beginPath(); ctx.rect(RAIL, 0, W - RAIL, H); ctx.clip(); ctx.textBaseline = 'alphabetic';
+  if (one && lt0 < TEASE) {
+    const ta = eOut((lt0 - SH * .6) / .3);
+    rays(MC, 540, 1500, 18, lt0 * 1.3, c1, .3 * ta);
+    ctx.globalAlpha = ta; ctx.textAlign = 'center';
+    reveal(eOut((lt0 - .3) / .35), MC - 500, 330, 1000, 100, () => { font(800, 64, KR); ctx.fillStyle = INK; ctx.fillText('그리고 ' + P.span, MC, 410); });
+    const sc = 1 + .05 * Math.sin(lt0 * 14) + lt0 * .1; ctx.translate(MC, 640); ctx.scale(sc, sc);
+    font(900, 230, KR); ctx.fillStyle = hgrad(ctx, -520, 520, c1, c2); ctx.fillText('대망의 1위', 0, 0);
+    ctx.restore();
+    if (lt0 > TEASE - SH) shutter(.5 * (lt0 - (TEASE - SH)) / SH, c1, c2, RAIL);
+    return;
+  }
+  if (one) { lt = lt0 - TEASE; d = d0 - TEASE; }
+  const sl = clamp((lt - .42) / .3), sh = lt > .42 && sl < 1 ? (one ? 22 : 12) * (1 - sl) : 0;
+  ctx.translate(Math.sin(lt * 95) * sh, Math.cos(lt * 73) * sh);
+
+  // 무대 상단: 진행 선과 순번
+  ctx.fillStyle = 'rgba(247,247,251,.08)'; ctx.fillRect(RAIL, 0, W - RAIL, 6); ctx.fillStyle = hgrad(ctx, RAIL, W, c1, c2); ctx.fillRect(RAIL, 0, (W - RAIL) * clamp(lt / d), 6);
+  let a = eOut((lt - .4) / .4);
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'right'; font(700, 26, MONO); ctx.fillStyle = MUTE; ctx.fillText(`${String(11 - r.rank).padStart(2, '0')} / 10`, W - 80, 92);
+  ctx.textAlign = 'left'; font(800, 34, KR); ctx.fillStyle = c1; ctx.fillText(`${r.rank}위`, AX, 196); const rw = ctx.measureText(`${r.rank}위`).width; font(500, 26, KR); ctx.fillStyle = MUTE; ctx.fillText(P.span + ' 받은 스타 순', AX + rw + 16, 194); ctx.restore();
+
+  // 거대한 순위 숫자 + 잔상
+  if (top3) rays(AX + 265, 430, 1300, one ? 18 : 14, lt * (one ? .5 : .3), c1, (one ? .3 : .16) * eOut((lt - .4) / .6));
+  const nx = AX - 60 + (530 - numeral(r, false).tw) / 2, ny = 620 - NB, fade = 1 - clamp((lt - 1.1) / .4);
+  for (let k = 4; k >= 1; k--) { const e = eOut((lt - .3 - k * .05) / .5); if (e <= 0) continue; ctx.save(); ctx.globalAlpha = (.42 - k * .07) * (fade + (1 - fade) * (k === 1 ? .5 : 0)); ctx.translate(-(1 - e) * 620, 0); ctx.drawImage(numeral(r, true), nx - k * 12, ny + k * 10); ctx.restore(); }
+  const ne = eBack((lt - .3) / .5, 1.3);
+  if (ne > 0) { ctx.save(); ctx.globalAlpha = clamp(ne * 1.4); ctx.translate(nx + 310 - (1 - ne) * 620, ny + 330); const sc = (1.25 - .25 * ne) * (1 + Math.sin(lt * 1.4) * .008); ctx.scale(sc, sc); ctx.drawImage(numeral(r, false), -310, -330); ctx.restore(); }
+
+  // 기간 중 받은 스타 카운트업
+  const st = 1.45, p = eOut((lt - st - .05) / 1.2), val = r.gain * p;
+  a = eOut((lt - st) / .4);
+  if (a > 0) {
+    ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'left';
+    ctx.fillStyle = c1; star(ctx, AX + 20, 734, 20, -Math.PI / 2 + (1 - p) * 4); ctx.fill();
+    font(600, 30, KR); ctx.fillStyle = SOFT; ctx.fillText(P.span + ' 받은 스타', AX + 52, 745);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; blob(AX + 250, 850, 330, c1, .16 * a); ctx.restore();
+    fit('+' + fmt(r.gain), 530, 164, 90, 900, KR); const pop = p >= 1 ? 1 + .05 * Math.max(0, 1 - (lt - st - 1.25) / .25) : 1;
+    ctx.translate(AX - 6, 906 + (1 - a) * 30); ctx.scale(pop, pop); ctx.fillStyle = hgrad(ctx, 0, 530, c1, c2); ctx.fillText('+' + fmt(val), 0, 0);
+    ctx.restore();
+  }
+
+  // 오른쪽 정보 단: 메달, 분류, 주소
+  const mp = eBack((lt - .45) / .55);
+  if (mp > 0) { ctx.save(); ctx.globalAlpha = clamp(mp * 1.5); drawMedal(r, BX + 88, 250, 88 * mp, (1 - mp) * -1.6);
+    ctx.strokeStyle = rgba(c1, .7); ctx.lineWidth = 3; ctx.setLineDash([3, 13]); ctx.beginPath(); ctx.arc(BX + 88, 250, 106, lt * .6, lt * .6 + 6.2832); ctx.stroke(); ctx.restore(); }
+  reveal(eOut((lt - .55) / .4), BX + 214, 196, 580, 64, () => { font(700, 30, KR); const cw = ctx.measureText(r.chip).width + 48; ctx.fillStyle = rgba(c1, .16); rr(ctx, BX + 214, 200, cw, 56, 28); ctx.fill(); ctx.strokeStyle = c1; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = c1; ctx.textAlign = 'left'; ctx.fillText(r.chip, BX + 238, 239); });
+  reveal(eOut((lt - .65) / .4), BX + 214, 270, 580, 48, () => { const u = `github.com/${r.owner}/${r.name}`; fit(u, 560, 27, 18, 500, MONO); ctx.fillStyle = MUTE; ctx.textAlign = 'left'; ctx.fillText(u, BX + 216, 304); });
+  // 저장소 이름: 글자가 차례로 솟는다
+  const npx = fit(r.name, BW, 124, 60, 800, MONO), chw = ctx.measureText('M').width;
+  ctx.save(); ctx.beginPath(); ctx.rect(BX - 10, 474 - npx, BW + 20, npx * 1.32); ctx.clip(); ctx.textAlign = 'left'; ctx.fillStyle = INK;
+  [...r.name].forEach((chr, i) => { const e = eBack((lt - .72 - i * .03) / .4, 1.4); if (e > 0) ctx.fillText(chr, BX - 4 + i * chw, 474 + (1 - e) * npx * 1.3); });
+  ctx.restore();
+  font(800, npx, MONO); const nameW = ctx.measureText(r.name).width;
+  ctx.fillStyle = hgrad(ctx, BX, BX + nameW, c1, c2); ctx.fillRect(BX, 500, nameW * eOut((lt - 1.0) / .5), 6);
+  // 제목 자막: 줄마다 밀려 올라오고 강조 구절 뒤로 형광펜이 지나간다
+  const hpx = Math.min(...r.headRuns.map(line => fit(line.map(u => u.s).join(''), BW, 68, 44, 900, KR)));
+  r.headRuns.forEach((line, li) => {
+    const base = 590 + li * 86, pp = eOut((lt - .98 - li * .13) / .45), mk = eOut((lt - 1.45 - li * .1) / .45);
+    reveal(pp, BX, base - 70, BW, 92, () => { font(900, hpx, KR); ctx.textAlign = 'left'; let x = BX;
+      for (const run of line) { const w = ctx.measureText(run.s).width; if (run.hl) { ctx.fillStyle = rgba(c1, .26); ctx.fillRect(x - 6, base - hpx * .44, (w + 12) * mk, hpx * .56); ctx.fillStyle = c1; } else ctx.fillStyle = INK; ctx.fillText(run.s, x, base); x += w; } });
+  });
+  a = eOut((lt - 1.4) / .45);
+  if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'left'; let dpx = 34, dl; do { dpx -= 2; font(500, dpx, KR); dl = wrap(r.desc, BW); } while (dl.length > 3 && dpx > 24);
+    ctx.fillStyle = SOFT; const dy = 590 + r.headRuns.length * 86 - 20; dl.slice(0, 3).forEach((l, i) => ctx.fillText(l, BX, dy + i * dpx * 1.5 + (1 - a) * 20)); ctx.restore(); }
+  // 하단 정보 칸 세 개
+  a = eOut((lt - 1.6) / .5);
+  if (a > 0) {
+    ctx.fillStyle = 'rgba(247,247,251,.16)'; ctx.fillRect(BX, 868, BW * a, 2);
+    const cells = [[0, '언어'], [262, '누적 스타'], [512, '저장소']];
+    cells.forEach(([dx, label], i) => { const ca = eOut((lt - 1.7 - i * .1) / .4); if (ca <= 0) return; ctx.save(); ctx.globalAlpha = ca; ctx.translate(BX + dx, (1 - ca) * 16); ctx.textAlign = 'left';
+      font(600, 22, KR); ctx.fillStyle = MUTE; ctx.fillText(label, 0, 910);
+      if (i === 0) { ctx.fillStyle = LANG[r.lang] || MUTE; ctx.beginPath(); ctx.arc(11, 948, 11, 0, 6.2832); ctx.fill(); fit(r.lang, 210, 32, 20, 700, MONO); ctx.fillStyle = INK; ctx.fillText(r.lang, 32, 960); }
+      else if (i === 1) { ctx.fillStyle = c1; star(ctx, 14, 947, 15); ctx.fill(); font(800, 38, KR); ctx.fillStyle = INK; ctx.fillText(fmt(r.total), 38, 961); }
+      else { const full = `${r.owner}/${r.name}`; fit(full, BW - 512, 28, 16, 500, MONO); ctx.fillStyle = INK; ctx.fillText(full, 0, 958); }
+      ctx.restore(); });
+  }
+  burst(lt, st + 1.15, AX + 250, 850, one ? 0 : 18, [c1, c2, '#FFFFFF'], 100 + r.rank, .55);
+  if (one) { burst(lt, st + 1.1, AX + 300, 800, 80, [c1, c2, '#FFFFFF', HOT[1]], 777, 1.6); burst(lt, st + 2.4, 1500, 420, 60, [c1, '#FFFFFF', c2], 778, 1.4); burst(lt, st + 3.8, MC, 600, 60, [c2, '#FFFFFF', c1], 779, 1.5); }
+  ctx.restore();
+  if (one && lt < SH) shutter(.5 + .5 * lt / SH, c1, c2, RAIL);
+}
+
+// ── 아웃트로: 전체 순위표 (전체 화면) ─────────────────────
+function outro(lt, d) {
+  ctx.save(); ctx.textBaseline = 'alphabetic';
+  rays(300, 120, 1700, 16, lt * .2, HOT[0], .12);
+  const R = rng(4242); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 40; i++) { const x = R() * W, v = 120 + R() * 220, s = 7 + R() * 14, ph = R() * H, y = (ph + lt * v) % (H + 100) - 50; ctx.globalAlpha = .3; ctx.fillStyle = i % 2 ? HOT[0] : HOT[1]; star(ctx, x + Math.sin(lt * 2 + i) * 30, y, s, lt * 2 + i); ctx.fill(); }
+  ctx.restore();
+  const L = 96, RX = W - 96;
+  reveal(eOut((lt - .3) / .5), L, 60, 900, 110, () => { font(900, 88, KR); ctx.textAlign = 'left'; ctx.fillStyle = hgrad(ctx, L, L + 640, HOT[0], HOT[1]); ctx.fillText(P.span + ' TOP 10', L - 4, 146); });
+  let a = eOut((lt - .5) / .4); ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'right'; font(700, 24, MONO); ctx.fillStyle = HOT[0]; ctx.fillText(('GITHUB TRENDING · ' + P.tag), RX, 104); font(500, 24, KR); ctx.fillStyle = SOFT; ctx.fillText(`${SNAPSHOT} 기준 · ${P.span} 받은 스타 순`, RX, 144);
+  ctx.textAlign = 'left'; font(600, 22, KR); ctx.fillStyle = MUTE; [['순위', L + 8], ['저장소', 250], ['분류', 800], ['언어', 1110]].forEach(([t, x]) => ctx.fillText(t, x, 226)); ctx.textAlign = 'right'; ctx.fillText(P.span + ' 받은 스타', RX - 8, 226);
+  ctx.fillStyle = 'rgba(247,247,251,.16)'; ctx.fillRect(L, 242, (RX - L) * a, 2); ctx.restore();
+  REPOS.slice().reverse().forEach((r, i) => {
+    const q = eOut((lt - .7 - i * .09) / .5); if (q <= 0) return;
+    const y = 304 + i * 76, [c1, c2] = TH[r.rank], top3 = r.rank <= 3;
+    ctx.save(); ctx.globalAlpha = q; ctx.translate((1 - q) * 220, 0);
+    if (r.rank === 1) { ctx.fillStyle = rgba(c1, .13); rr(ctx, L - 20, y - 48, RX - L + 40, 68, 16); ctx.fill(); ctx.strokeStyle = rgba(c1, .85); ctx.lineWidth = 2.5; ctx.stroke(); }
+    ctx.fillStyle = hgrad(ctx, L, L + 60, c1, c2); ctx.beginPath(); ctx.arc(L + 32, y - 13, 28, 0, 6.2832); ctx.fill();
+    font(800, 28, MONO); ctx.fillStyle = '#0A0B14'; ctx.textAlign = 'center'; ctx.fillText(String(r.rank), L + 32, y - 3);
+    drawMedal(r, 204, y - 13, 28);
+    ctx.textAlign = 'left'; const full = `${r.owner}/${r.name}`; fit(full, 500, 32, 22, 700, MONO); ctx.fillStyle = INK; ctx.fillText(full, 250, y - 2);
+    fit(r.chip, 290, 26, 18, 500, KR); ctx.fillStyle = SOFT; ctx.fillText(r.chip, 800, y - 3);
+    ctx.fillStyle = LANG[r.lang] || MUTE; ctx.beginPath(); ctx.arc(1120, y - 12, 9, 0, 6.2832); ctx.fill(); font(500, 24, MONO); ctx.fillStyle = SOFT; ctx.fillText(r.lang, 1140, y - 4);
+    const bx = 1330, bw = 330, g = eOut((lt - .85 - i * .09) / 1);
+    ctx.fillStyle = 'rgba(247,247,251,.10)'; rr(ctx, bx, y - 22, bw, 16, 8); ctx.fill();
+    ctx.fillStyle = hgrad(ctx, bx, bx + bw, c1, c2); rr(ctx, bx, y - 22, Math.max(16, bw * r.gain / SCALE_MAX * g), 16, 8); ctx.fill();
+    font(800, 34, KR); ctx.textAlign = 'right'; ctx.fillStyle = top3 ? c1 : INK; ctx.fillText('+' + fmt(r.gain * g), RX - 8, y - 1);
+    ctx.restore();
+  });
+  a = eOut((lt - 2) / .4); ctx.globalAlpha = a; font(500, 22, MONO); ctx.fillStyle = MUTE; ctx.textAlign = 'left'; ctx.fillText('출처  github.com/trending?since=' + P.since, L, 1046);
+  ctx.restore();
+}
+
+// ── 한 프레임 그리기 ──────────────────────────────────────
+function sceneIndex(t) { for (let i = 0; i < SCENES.length; i++) if (t < SCENES[i].t0 + SCENES[i].d) return i; return SCENES.length - 1; }
+function draw(t) {
+  t = clamp(t, 0, DURATION);
+  ctx.setTransform(K, 0, 0, K, 0, 0); ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]);
+  const i = sceneIndex(t), s = SCENES[i], lt = t - s.t0, th = themeOf(s);
+  background(t, th[0], th[1], s.type === 'rank' && s.r.rank === 1 ? 1.25 : 1);
+  if (s.type === 'intro') intro(lt, s.d);
+  else if (s.type === 'rank') { rankScene(s, lt, s.d); rail(t, s.r.rank); }
+  else outro(lt, s.d);
+  if (i > 0 && lt < SH) shutter(.5 + .5 * lt / SH, th[0], th[1], SCENES[i - 1].type === 'intro' || s.type === 'outro' ? 0 : RAIL);
+  else if (i < SCENES.length - 1 && lt > s.d - SH) { const n = SCENES[i + 1], nt = themeOf(n); shutter(.5 * (lt - (s.d - SH)) / SH, nt[0], nt[1], s.type === 'intro' || n.type === 'outro' ? 0 : RAIL); }
+}
+
+// ── 무대 크기와 재생 조작 ─────────────────────────────────
+const stage = document.getElementById('stage'), $ = id => document.getElementById(id);
+const btn = $('play'), clock = $('clock'), openLink = $('open'), chapters = $('chapters');
+const HOLD = 6; // 끝난 뒤 순위표를 보여 주다가 처음으로 돌아가기까지의 시간(초)
+let T = 0, playing = false, last = 0, filming = false, loop = true;
+const chapBtns = SCENES.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.title = s.label; b.setAttribute('aria-label', s.label + ' 장면으로 이동'); b.appendChild(document.createElement('i')); b.addEventListener('click', () => jump(i)); chapters.appendChild(b); return b; });
+function setRes(k) { K = k; cv.width = Math.round(W * k); cv.height = Math.round(H * k); ctx = cv.getContext('2d'); }
+function layout() {
+  if (filming) return;
+  const cs = getComputedStyle(stage), bw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), bh = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const w = Math.max(240, Math.min(bw, bh * 16 / 9)); cv.style.width = w + 'px'; cv.style.height = w * 9 / 16 + 'px';
+  setRes(clamp(w * (window.devicePixelRatio || 1) / W, .4, 1.5)); draw(T);
+}
+const mmss = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+function ui() {
+  btn.textContent = playing ? '일시정지' : (T >= DURATION ? '다시 보기' : '재생');
+  clock.textContent = mmss(Math.min(T, DURATION)) + ' / ' + mmss(DURATION);
+  SCENES.forEach((s, i) => chapBtns[i].style.setProperty('--p', clamp((T - s.t0) / s.d) * 100 + '%'));
+  const s = SCENES[sceneIndex(T)], shown = s.type === 'rank' && T >= revealAt(s.r);
+  const href = shown ? `https://github.com/${s.r.owner}/${s.r.name}` : 'https://github.com/trending?since=' + P.since;
+  if (openLink.getAttribute('href') !== href) { openLink.setAttribute('href', href); openLink.textContent = shown ? `${s.r.name} 열기 ↗` : 'GitHub에서 열기 ↗'; }
+}
+function tick(now) {
+  if (filming) return;
+  if (playing) { T += Math.min(.1, (now - last) / 1000); if (T >= DURATION + (loop ? HOLD : 0)) { if (loop) T = 0; else { T = DURATION; playing = false; } } draw(T); ui(); }
+  last = now; requestAnimationFrame(tick);
+}
+function toggle() { if (!playing && T >= DURATION) T = 0; playing = !playing; ui(); }
+function jump(i) { i = clamp(i, 0, SCENES.length - 1); T = SCENES[i].t0 + (i > 0 ? SH : 0); if (i === SCENES.length - 1 && !playing) T = DURATION; draw(T); ui(); }
+function step(dir) { const i = sceneIndex(T); jump(dir < 0 && T - SCENES[i].t0 > 1.2 ? i : i + dir); }
+function fullscreen() { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+btn.addEventListener('click', toggle); cv.addEventListener('click', toggle);
+$('prev').addEventListener('click', () => step(-1)); $('next').addEventListener('click', () => step(1)); $('full').addEventListener('click', fullscreen);
+$('loop').addEventListener('click', e => { loop = !loop; e.currentTarget.textContent = loop ? '반복 켬' : '반복 끔'; e.currentTarget.setAttribute('aria-pressed', String(loop)); if (!loop && T > DURATION) T = DURATION; });
+document.addEventListener('keydown', e => {
+  if (e.target instanceof HTMLButtonElement && (e.code === 'Space' || e.code === 'Enter')) return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); } else if (e.code === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.code === 'ArrowRight') { e.preventDefault(); step(1); } else if (e.code === 'KeyF') fullscreen(); else if (e.code === 'Home') jump(0);
+});
+addEventListener('resize', layout); document.addEventListener('fullscreenchange', layout);
+
+// 글꼴이 준비되면 시작 (늦어지면 대체 글꼴로 바로 시작)
+const allText = 'GITHUB TRENDING WEEKLY TOP 0123456789+,./·위★' + REPOS.map(r => r.owner + r.name + r.chip + r.head + r.desc + r.lang + (r.motifLabels || []).join('')).join('') + '이번 주 스타 급상승 10위부터 1위까지, 받은 순 카운트다운 기준 그리고 대망의 주간 언어 누적 저장소 순위 분류 출처 github.com/trending?since=weekly 이번 달 월간 MONTHLY monthly';
+const want = [[500, KR], [600, KR], [700, KR], [800, KR], [900, KR], [500, MONO], [700, MONO], [800, MONO]].map(([w, f]) => document.fonts.load(`${w} 40px ${f.split(',')[0]}`, allText).catch(() => {}));
+layout();
+const ready = Promise.race([Promise.all(want), new Promise(r => setTimeout(r, 2500))]).then(() => {
+  cache = {};
+  playing = true; // 열리면 바로 재생
+  draw(T); ui(); last = performance.now(); requestAnimationFrame(tick);
+});
+ui();
+// 영상으로 촬영할 때 쓰는 훅: 시계를 직접 넘기며 1920x1080으로 프레임을 그린다
+window.__motion = {ready, duration: DURATION, width: W, height: H, scenes: SCENES.map(s => ({t0: s.t0, d: s.d, label: s.label})), frame(t) { if (!filming) { filming = true; playing = false; setRes(1); } draw(t); return cv.toDataURL('image/jpeg', .92); }};
+})();
+</script>
+</body>
+</html>
