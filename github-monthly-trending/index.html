@@ -132,6 +132,8 @@ const font = (w, px, fam, c = ctx) => { c.font = `${w} ${px}px ${fam}`; };
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function fit(text, w, maxPx, minPx, weight, fam, c = ctx) { let px = maxPx; font(weight, px, fam, c); while (px > minPx && c.measureText(text).width > w) { px -= 2; font(weight, px, fam, c); } return px; }
+// 최소 크기로 줄여도 칸을 넘는 글자(아주 긴 저장소 이름)는 말줄임표로 자른다. 현재 글꼴 기준
+function clip(text, w, c = ctx) { if (c.measureText(text).width <= w) return text; let s = text; while (s.length > 1 && c.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
 function wrap(text, maxW) { const out = []; let cur = ''; for (const w of text.split(' ')) { const t = cur ? cur + ' ' + w : w; if (!cur || ctx.measureText(t).width <= maxW) cur = t; else { out.push(cur); cur = w; } } if (cur) out.push(cur); return out; }
 function star(c, cx, cy, R, rot = -Math.PI / 2) { c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? R * .44 : R, a = rot + i * Math.PI / 5; c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); } c.closePath(); }
 function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
@@ -273,7 +275,7 @@ function rail(t, cur) {
     ctx.save(); ctx.globalAlpha = eOut(q); ctx.translate((1 - eOut(q)) * 30, 0);
     font(800, 26, KR); ctx.textAlign = 'right'; ctx.fillStyle = active ? INK : SOFT; const num = '+' + fmt(r.gain); ctx.fillText(num, 388, top + 42);
     const nw = ctx.measureText(num).width; ctx.textAlign = 'left';
-    fit(r.name, 290 - nw - 16, 25, 16, 700, MONO); ctx.fillStyle = active ? INK : SOFT; ctx.fillText(r.name, 96, top + 41);
+    fit(r.name, 290 - nw - 16, 25, 16, 700, MONO); ctx.fillStyle = active ? INK : SOFT; ctx.fillText(clip(r.name, 290 - nw - 16), 96, top + 41);
     ctx.fillStyle = 'rgba(247,247,251,.10)'; rr(ctx, 96, top + 56, 292, 7, 3.5); ctx.fill();
     ctx.fillStyle = hgrad(ctx, 96, 388, c1, c2); rr(ctx, 96, top + 56, Math.max(7, 292 * r.gain / SCALE_MAX * eOut((t - ra - .15) / 1.2)), 7, 3.5); ctx.fill();
     ctx.restore();
@@ -356,13 +358,13 @@ function rankScene(s, lt0, d0) {
   if (mp > 0) { ctx.save(); ctx.globalAlpha = clamp(mp * 1.5); drawMedal(r, BX + 88, 250, 88 * mp, (1 - mp) * -1.6);
     ctx.strokeStyle = rgba(c1, .7); ctx.lineWidth = 3; ctx.setLineDash([3, 13]); ctx.beginPath(); ctx.arc(BX + 88, 250, 106, lt * .6, lt * .6 + 6.2832); ctx.stroke(); ctx.restore(); }
   reveal(eOut((lt - .55) / .4), BX + 214, 196, 580, 64, () => { font(700, 30, KR); const cw = ctx.measureText(r.chip).width + 48; ctx.fillStyle = rgba(c1, .16); rr(ctx, BX + 214, 200, cw, 56, 28); ctx.fill(); ctx.strokeStyle = c1; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = c1; ctx.textAlign = 'left'; ctx.fillText(r.chip, BX + 238, 239); });
-  reveal(eOut((lt - .65) / .4), BX + 214, 270, 580, 48, () => { const u = `github.com/${r.owner}/${r.name}`; fit(u, 560, 27, 18, 500, MONO); ctx.fillStyle = MUTE; ctx.textAlign = 'left'; ctx.fillText(u, BX + 216, 304); });
+  reveal(eOut((lt - .65) / .4), BX + 214, 270, 580, 48, () => { const u = `github.com/${r.owner}/${r.name}`; fit(u, 560, 27, 18, 500, MONO); ctx.fillStyle = MUTE; ctx.textAlign = 'left'; ctx.fillText(clip(u, 560), BX + 216, 304); });
   // 저장소 이름: 글자가 차례로 솟는다
-  const npx = fit(r.name, BW, 124, 60, 800, MONO), chw = ctx.measureText('M').width;
+  const npx = fit(r.name, BW, 124, 44, 800, MONO), chw = ctx.measureText('M').width, nm = clip(r.name, BW);
   ctx.save(); ctx.beginPath(); ctx.rect(BX - 10, 474 - npx, BW + 20, npx * 1.32); ctx.clip(); ctx.textAlign = 'left'; ctx.fillStyle = INK;
-  [...r.name].forEach((chr, i) => { const e = eBack((lt - .72 - i * .03) / .4, 1.4); if (e > 0) ctx.fillText(chr, BX - 4 + i * chw, 474 + (1 - e) * npx * 1.3); });
+  [...nm].forEach((chr, i) => { const e = eBack((lt - .72 - i * .03) / .4, 1.4); if (e > 0) ctx.fillText(chr, BX - 4 + i * chw, 474 + (1 - e) * npx * 1.3); });
   ctx.restore();
-  font(800, npx, MONO); const nameW = ctx.measureText(r.name).width;
+  font(800, npx, MONO); const nameW = ctx.measureText(nm).width;
   ctx.fillStyle = hgrad(ctx, BX, BX + nameW, c1, c2); ctx.fillRect(BX, 500, nameW * eOut((lt - 1.0) / .5), 6);
   // 제목 자막: 줄마다 밀려 올라오고 강조 구절 뒤로 형광펜이 지나간다
   const hpx = Math.min(...r.headRuns.map(line => fit(line.map(u => u.s).join(''), BW, 68, 44, 900, KR)));
@@ -383,7 +385,11 @@ function rankScene(s, lt0, d0) {
       font(600, 22, KR); ctx.fillStyle = MUTE; ctx.fillText(label, 0, 910);
       if (i === 0) { ctx.fillStyle = LANG[r.lang] || MUTE; ctx.beginPath(); ctx.arc(11, 948, 11, 0, 6.2832); ctx.fill(); fit(r.lang, 210, 32, 20, 700, MONO); ctx.fillStyle = INK; ctx.fillText(r.lang, 32, 960); }
       else if (i === 1) { ctx.fillStyle = c1; star(ctx, 14, 947, 15); ctx.fill(); font(800, 38, KR); ctx.fillStyle = INK; ctx.fillText(fmt(r.total), 38, 961); }
-      else { const full = `${r.owner}/${r.name}`; fit(full, BW - 512, 28, 16, 500, MONO); ctx.fillStyle = INK; ctx.fillText(full, 0, 958); }
+      else { const full = `${r.owner}/${r.name}`, cw = BW - 512; fit(full, cw, 28, 16, 500, MONO);
+        if (ctx.measureText(full).width <= cw) { ctx.fillStyle = INK; ctx.fillText(full, 0, 958); }
+        else { // 한 줄에 안 들어가면 소유자와 이름을 두 줄로 나눈다
+          fit(r.owner + '/', cw, 20, 14, 500, MONO); ctx.fillStyle = SOFT; ctx.fillText(clip(r.owner + '/', cw), 0, 944);
+          fit(r.name, cw, 20, 14, 500, MONO); ctx.fillStyle = INK; ctx.fillText(clip(r.name, cw), 0, 970); } }
       ctx.restore(); });
   }
   burst(lt, st + 1.15, AX + 250, 850, one ? 0 : 18, [c1, c2, '#FFFFFF'], 100 + r.rank, .55);
@@ -412,7 +418,7 @@ function outro(lt, d) {
     ctx.fillStyle = hgrad(ctx, L, L + 60, c1, c2); ctx.beginPath(); ctx.arc(L + 32, y - 13, 28, 0, 6.2832); ctx.fill();
     font(800, 28, MONO); ctx.fillStyle = '#0A0B14'; ctx.textAlign = 'center'; ctx.fillText(String(r.rank), L + 32, y - 3);
     drawMedal(r, 204, y - 13, 28);
-    ctx.textAlign = 'left'; const full = `${r.owner}/${r.name}`; fit(full, 500, 32, 22, 700, MONO); ctx.fillStyle = INK; ctx.fillText(full, 250, y - 2);
+    ctx.textAlign = 'left'; const full = `${r.owner}/${r.name}`; fit(full, 500, 32, 18, 700, MONO); ctx.fillStyle = INK; ctx.fillText(clip(full, 500), 250, y - 2);
     fit(r.chip, 290, 26, 18, 500, KR); ctx.fillStyle = SOFT; ctx.fillText(r.chip, 800, y - 3);
     ctx.fillStyle = LANG[r.lang] || MUTE; ctx.beginPath(); ctx.arc(1120, y - 12, 9, 0, 6.2832); ctx.fill(); font(500, 24, MONO); ctx.fillStyle = SOFT; ctx.fillText(r.lang, 1140, y - 4);
     const bx = 1330, bw = 330, g = eOut((lt - .85 - i * .09) / 1);
@@ -480,7 +486,7 @@ document.addEventListener('keydown', e => {
 addEventListener('resize', layout); document.addEventListener('fullscreenchange', layout);
 
 // 글꼴이 준비되면 시작 (늦어지면 대체 글꼴로 바로 시작)
-const allText = 'GITHUB TRENDING WEEKLY TOP 0123456789+,./·위★' + REPOS.map(r => r.owner + r.name + r.chip + r.head + r.desc + r.lang + (r.motifLabels || []).join('')).join('') + '이번 주 스타 급상승 10위부터 1위까지, 받은 순 카운트다운 기준 그리고 대망의 주간 언어 누적 저장소 순위 분류 출처 github.com/trending?since=weekly 이번 달 월간 MONTHLY monthly';
+const allText = 'GITHUB TRENDING WEEKLY TOP 0123456789+,./·위★…' + REPOS.map(r => r.owner + r.name + r.chip + r.head + r.desc + r.lang + (r.motifLabels || []).join('')).join('') + '이번 주 스타 급상승 10위부터 1위까지, 받은 순 카운트다운 기준 그리고 대망의 주간 언어 누적 저장소 순위 분류 출처 github.com/trending?since=weekly 이번 달 월간 MONTHLY monthly';
 const want = [[500, KR], [600, KR], [700, KR], [800, KR], [900, KR], [500, MONO], [700, MONO], [800, MONO]].map(([w, f]) => document.fonts.load(`${w} 40px ${f.split(',')[0]}`, allText).catch(() => {}));
 layout();
 const ready = Promise.race([Promise.all(want), new Promise(r => setTimeout(r, 2500))]).then(() => {
