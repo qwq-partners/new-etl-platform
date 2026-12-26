@@ -8,7 +8,8 @@
 GitHub 저장소 qwq-partners/new-etl-platform (공개, 기본 브랜치 main)의
 github-weekly-trending/ 폴더에 "GitHub 주간 트렌딩 TOP 10" HTML 모션 그래픽이 매주 올라온다.
 너는 이 폴더에 올라온 결과물을 받아서 후속 작업을 한다.
-이 저장소의 나머지 파일은 ETL 플랫폼 설계 문서이며 이 작업과 무관하다. 읽거나 수정하지 마라.
+이 저장소는 신규 기술 탐색 프로젝트를 폴더별로 모아 둔 곳이다(저장소 이름의 etl 은 첫 프로젝트에서 온 것이다).
+위 폴더 밖의 폴더는 이 작업과 무관하니 읽거나 수정하지 마라. 단 아래에 적은 github-trending-tools/film.mjs 는 참고로 읽어도 된다.
 
 # 폴더 구성
 - index.html        가장 최근 주차 (항상 최신본으로 덮어써짐)

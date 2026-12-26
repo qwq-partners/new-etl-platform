@@ -1,6 +1,8 @@
 # 사내 반입 안내
 
-이 저장소를 사내 환경으로 가져가기 위한 절차다. G0-0 실행 절차는 포함하지만,
+이 저장소의 ETL 플랫폼 프로젝트(`etl-platform/` 폴더)를 사내 환경으로 가져가기 위한 절차다.
+2026-12-26 부터 저장소는 신규 기술 탐색 허브라 clone·bundle 에 다른 탐색 프로젝트 폴더도 함께 오지만
+실행과는 무관하다. 아래 파일 경로와 명령은 모두 `etl-platform/` 기준이다. G0-0 실행 절차는 포함하지만,
 **현재 커밋은 사내 원천 실행 준비 완료판이 아니다.**
 
 > **2026-08-30 실행 차단**: 8차 교차 리뷰에서 M0 실행 안전성과 M1 child evidence contract가
@@ -39,6 +41,9 @@ gh repo clone qwq-partners/new-etl-platform
 
 # ③ SSH — 결과를 push 로 되돌릴 때
 git clone git@github.com:qwq-partners/new-etl-platform.git
+
+# 어느 방법이든 clone 뒤에는 ETL 폴더로 들어간다(2026-12-26 재편 이후 ETL 파일 위치)
+cd new-etl-platform/etl-platform
 ```
 
 **push 는 여전히 인증이 필요하다.** fine-grained PAT 을 쓰면 토큰이 이 저장소를 selected repositories 에 포함해야 한다 — 포함되지 않으면 403 이 난다.
@@ -73,7 +78,7 @@ sha256sum new-etl-platform.bundle
 sha256sum new-etl-platform.bundle          # 밖에서 적어 온 값과 대조
 git bundle verify new-etl-platform.bundle
 git clone new-etl-platform.bundle new-etl-platform
-cd new-etl-platform && git log --oneline | head -3
+cd new-etl-platform/etl-platform && git log --oneline | head -3   # 2026-12-26 재편 이후 ETL 파일은 이 폴더
 ```
 
 > **절차 검증 범위**: 과거 dry-run에서 빈 디렉터리 clone과 HEAD 일치를 확인했다.
@@ -151,6 +156,7 @@ G0-0 산출물에는 **원천 식별자가 들어간다**(`DB_UNIQUE_NAME`·`INS
 > 변경하지 않고 보관한다. 아래 정규화 명령은 그 보강이 완료된 뒤의 목표 사용법이다.
 
 ```bash
+# etl-platform/ 에서 실행한다(2026-12-26 재편)
 python3 g0-normalize.py --report-id "$(date -u +G0-0-%Y%m%dT%H%M%SZ)" --profile CORP_POC \
     --a g0-0a.log --b0 b0.json --b1 g0-0b1-connection-provider/g0-0b1-evidence.json \
     --c00 c00.log --c-suite g0-0c-counterexamples/evidence.json \
@@ -163,7 +169,7 @@ python3 -c "import json;d=json.load(open('g0-0-evidence.json'));print(json.dumps
 반출 채널이 git 이면 역방향 bundle 을 쓴다.
 
 ```bash
-git add -A && git commit -m "G0-0 실측 결과"
+git add -A . && git commit -m "G0-0 실측 결과"   # etl-platform/ 에서 — 폴더 밖 파일을 섞지 않는다
 git bundle create result.bundle <반입시_HEAD>..HEAD
 ```
 
@@ -173,7 +179,8 @@ git bundle create result.bundle <반입시_HEAD>..HEAD
 git bundle verify result.bundle && git pull result.bundle main
 ```
 
-> `.gitignore` 가 `evidence.json`·`evidence-*.json`·`*evidence*.log` 를 무시한다. **의도한 것이다** — 원천 식별자가 든 실행 산출물을 자동으로 커밋하지 않는다. 반출할 것은 내용을 확인한 뒤 `git add -f` 로 명시 추가한다.
+> `etl-platform/.gitignore` 가 `evidence.json`·`evidence-*.json`·`*evidence*.log` 를 무시한다. **의도한 것이다** — 원천 식별자가 든 실행 산출물을 자동으로 커밋하지 않는다. 반출할 것은 내용을 확인한 뒤 `git add -f` 로 명시 추가한다.
+> 2026-12-26 재편 이후 이 규칙은 **`etl-platform/` 안에서만** 적용된다. 저장소 루트 등 이 폴더 밖의 저장소 경로에 산출물을 쓰면 무시되지 않는다. runbook 은 증거를 저장소 밖(`~/g0/evidence/$RUN_ID`)에 쓴다.
 
 ---
 

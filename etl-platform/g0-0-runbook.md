@@ -6,6 +6,9 @@
 >
 > 2026-08-27 기준. 그날의 조치(증거 봉투 fail-closed · 축 재설계 · 경로별 주입)가 **실행 순서를
 > 바꿨다** — §1 을 먼저 읽어라.
+>
+> 2026-12-26 — 저장소가 신규 기술 탐색 허브로 재편돼 ETL 파일이 `etl-platform/` 아래로 옮겨졌다.
+> 이 절차의 작업 디렉터리는 `~/g0/repo` 가 아니라 **`~/g0/repo/etl-platform`** 이다.
 
 ---
 
@@ -54,7 +57,7 @@ lock 을 중간에 고쳐야 할 일이 생기면 **증거 회차를 처음부�
 ```bash
 # ext4 위에서. /mnt/c 에서는 실행하지 않는다 — drvfs/9p 는 파일 락·fsync 의미가 다르다.
 mkdir -p ~/g0 && cd ~/g0
-git clone <this-repo> repo && cd repo
+git clone <this-repo> repo && cd repo/etl-platform   # 2026-12-26 재편 — ETL 파일은 이 폴더에 있다
 
 # 파이썬 의존 — jsonschema 는 4.x 여야 한다(3.x 는 Draft 2020-12 미지원).
 python3 -m pip install --user 'jsonschema>=4' oracledb
@@ -68,7 +71,7 @@ python3 -c "import jsonschema, oracledb; print('ok')"
 Oracle 도 Spark 도 필요 없다. **여기서 실패하면 뒤 단계의 결과를 믿을 수 없다.**
 
 ```bash
-python3 g0-harness-manifest.py     #  저장소 전 파일이 선언돼 있는가(9차 조치 5)
+python3 g0-harness-manifest.py     #  etl-platform/ 의 전 파일이 선언돼 있는가(9차 조치 5)
 python3 g0-0a-probe-manifest.py    #  A probe 목록이 SQL 과 같은가(9차 조치 3)
 python3 g0-normalize-tests.py      # 208건 — 증거 봉투 fail-closed · scope 분리
 python3 g0-axes-tests.py           # 127건 — capability 축 파생·SQLCODE taxonomy·floor
@@ -118,7 +121,7 @@ $SPARK_HOME/bin/spark-submit --version                # 판본·Scala·JDK 를 �
 ### S2 — B1 빌드 (최속 신호)
 
 ```bash
-cd ~/g0/repo/g0-0b1-connection-provider
+cd ~/g0/repo/etl-platform/g0-0b1-connection-provider
 ./build.sh            # exit 0 + META-INF/services 등록 출력
 ./run-tests.sh        # Java 주입 매트릭스 29건
 ```
@@ -209,6 +212,7 @@ failclosed 로 변질돼 fail-closed 실험과 구분이 안 된다.
 # 승인값은 **저장소 밖**에 둔다. M0-5 가 CE allowlist 를 /etc/g0/ 에 둔 것과 같은 이유로,
 # 원천 소유자의 승인은 사이트 정책이지 저장소 내용이 아니다. 저장소에 커밋하면 복제한
 # 누구나 그 승인을 들고 다닌다.
+cd ~/g0/repo/etl-platform
 sudo install -d -m 0755 /etc/g0
 sudo cp g0-source-envelope.json /etc/g0/source-envelope.json
 sudo $EDITOR /etc/g0/source-envelope.json   # envelopes 에 대상 DB_UNIQUE_NAME 항목을 추가
@@ -242,7 +246,7 @@ export G0_SOURCE_ENVELOPE=/etc/g0/source-envelope.json
 ### ★ lock 확정
 
 ```bash
-cd ~/g0/repo
+cd ~/g0/repo/etl-platform
 $EDITOR versions.lock       # profile: LOCAL_WSL 로. runtime·oracle 을 실측값으로.
 sha256sum versions.lock     # 이 값이 모든 증거에 박힌다
 ```
@@ -260,7 +264,7 @@ sha256sum versions.lock     # 이 값이 모든 증거에 박힌다
 > 대조해 누락을 잡는다.
 
 ```bash
-cd ~/g0/repo
+cd ~/g0/repo/etl-platform
 export RUN_ID="RUN-$(date +%Y%m%d)-01"
 export PROFILE=LOCAL_WSL            # 사내면 CORP_POC
 export ORA_USER=ETL_PROBE

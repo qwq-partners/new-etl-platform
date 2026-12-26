@@ -1,5 +1,14 @@
 # ETL Platform — 목표 아키텍처 · PoC 기준서 · 교차 리뷰 기록
 
+> **2026-12-26 저장소 재편.** 이날부터 이 저장소(`qwq-partners/new-etl-platform`)는 신규 기술 탐색 프로젝트
+> 모음으로 운영한다. 이 폴더는 그 전까지 저장소의 주 프로젝트였던 ETL 플랫폼이다.
+>
+> - 명령은 이 폴더 안에서 실행한다. clone 뒤 `cd new-etl-platform/etl-platform`.
+> - 이 폴더의 문서에서 '이 저장소'는 이 폴더를 뜻한다.
+> - 진행 상태: 9차 조치 완료, 10차 교차 리뷰 요청서([`codex-cross-review-prompt-10th.md`](codex-cross-review-prompt-10th.md)) 대기.
+> - 과거 기록(교차 리뷰·검토서·이전 요청서·S1~S3 결과·`evidence/`)의 경로는 당시 저장소 루트 기준이며 고치지 않았다.
+> - 이동으로 바뀐 것은 [`CHANGELOG.md`](CHANGELOG.md) 맨 위 항목에 있다.
+
 > **처음 이어받는 사람은 [`HANDOFF.md`](HANDOFF.md) 를 먼저 읽어라.** 이 문서는 무엇이 어디 있는지의
 > 지도이고, `HANDOFF.md` 는 **왜 그렇게 돼 있는지**와 **무엇을 하면 안 되는지**를 담는다.
 
@@ -163,7 +172,7 @@ Dagster OSS + 얇은 Java Control Plane(PostgreSQL) 기반 신규 ETL 플랫폼�
   그리고 래퍼가 실행 환경(`wsl`/`container`/`host`)을 **관측해** 남기고, 선언된 profile 과
   모순되면 거부한다. **판정은 비대칭이다** — `wsl` 관측은 `CORP_POC` 를 반증하지만
   `host` 는 아무것도 입증하지 않는다(cgroup v2 컨테이너도 `host` 로 보인다)
-- **harness manifest**(9차 조치 5): `g0-harness-manifest.json` 이 저장소의 **모든 파일**을
+- **harness manifest**(9차 조치 5): `g0-harness-manifest.json` 이 이 폴더(`etl-platform/`)의 **모든 파일**을
   `harness`(digest 대상 45건) · `tooling` · `excluded_globs`(이유 명시)로 선언한다. 미선언
   파일이 있으면 digest 를 내주지 않으므로 **새 파일을 만들면 어느 쪽인지 정해야 한다** —
   이전 판은 11개를 하드코딩해 provider Java source·ServiceLoader 등록·CE 시나리오가 전부
