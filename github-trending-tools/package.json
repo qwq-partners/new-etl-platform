@@ -1,0 +1,11 @@
+{
+  "name": "github-trending-tools",
+  "private": true,
+  "type": "module",
+  "description": "GitHub 주간·월간 트렌딩 TOP 10 모션 그래픽의 확인·촬영 도구",
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.0.0",
+    "playwright": "^1.40.0",
+    "pretendard": "^1.3.9"
+  }
+}

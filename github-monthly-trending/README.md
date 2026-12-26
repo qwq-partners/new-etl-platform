@@ -4,6 +4,7 @@ GitHub 월간 트렌딩 저장소를 **이번 달 받은 스타 순**으로 10�
 왼쪽 순위표가 10위부터 한 칸씩 채워지고, 오른쪽 무대에서 저장소를 소개한 뒤 전체 순위표로 끝난다.
 이 폴더는 ETL 플랫폼 설계 문서와 무관한 별도 산출물이며, 저장소의 다른 파일을 건드리지 않는다.
 같은 형식의 주간판은 [`../github-weekly-trending/`](../github-weekly-trending/)에 있다. 두 폴더의 HTML은 `PERIOD` 한 줄과 데이터 구간만 다르고 나머지 코드는 같다.
+배경과 결정 이력, 확인·촬영 도구는 [`../github-trending-tools/`](../github-trending-tools/HANDOFF.md)에 있다.
 
 - `index.html`: 가장 최근 월
 - `YYYY-MM.html`: 월별 보관본 (파일 이름은 해당 연월)
