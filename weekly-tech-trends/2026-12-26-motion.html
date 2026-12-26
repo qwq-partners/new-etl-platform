@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기준기술트렌드 2026-12-26 모션 그래픽</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#E9EFF0;--ink:#12242C;--mute:#5A6E77;--line:#C3D0D4;--kr:Pretendard,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+html,body{height:100%;margin:0}
+body{background:#DCE5E7;color:var(--ink);font-family:var(--kr);display:flex;flex-direction:column;overflow:hidden}
+.stage{flex:1;min-height:0;display:grid;place-items:center;padding:14px 16px 6px}
+#cv{background:var(--bg);display:block;cursor:pointer;border-radius:6px}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 16px 14px;max-width:1400px;width:100%;margin:0 auto;box-sizing:border-box}
+.bar button{font:600 13px var(--kr);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 13px;cursor:pointer;white-space:nowrap}
+.bar button:hover{border-color:var(--ink)}
+.bar #play{background:var(--ink);border-color:var(--ink);color:#fff;min-width:80px}
+.bar :focus-visible{outline:2px solid #0B7A7C;outline-offset:2px}
+.chapters{flex:1;min-width:0;display:flex;gap:3px}
+.chapters button{flex:1;min-width:0;height:26px;padding:0;border:0;border-radius:3px;position:relative;background:transparent}
+.chapters button::before,.chapters i{content:"";position:absolute;left:0;top:10px;height:6px;border-radius:2px}
+.chapters button::before{right:0;background:#B9C8CC}
+.chapters i{width:var(--p,0%);background:var(--ink)}
+.bar output{font:500 12px var(--mono);color:var(--mute);white-space:nowrap}
+@media (max-width:760px){.bar{flex-wrap:wrap}.chapters{order:9;flex-basis:100%}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage"><canvas id="cv" width="1920" height="1080" role="img" aria-label="기준기술트렌드 2026-12-26 모션 그래픽"></canvas></main>
+<div class="bar">
+  <button id="play" type="button">일시정지</button>
+  <button id="prev" type="button">이전</button>
+  <button id="next" type="button">다음</button>
+  <div class="chapters" id="chapters" role="group" aria-label="장면 이동"></div>
+  <output id="clock">0:00 / 0:00</output>
+  <button id="loop" type="button" aria-pressed="true">반복 켬</button>
+  <button id="full" type="button">전체 화면</button>
+</div>
+<script>
+(() => {
+'use strict';
+const DATA = {"date": "2026-12-26", "period": ["2026-12-18", "2026-12-26"], "note": "정식 발행 전에 형식을 확인하는 시험판입니다. 버전과 날짜는 각 프로젝트의 GitHub 릴리스와 공식 문서에서 확인했습니다.", "top3": [{"title": "StarRocks 4.2.1", "text": "질의 결과가 틀릴 수 있던 문제를 여럿 고치고, 필요 없는 Iceberg 파일을 더 많이 건너뜁니다."}, {"title": "Apache Polaris 1.10.0", "text": "realm마다 다른 인가 방식을 쓸 수 있습니다. 1.8.0 이하는 보안 수정이 필요합니다."}, {"title": "OpenViking 0.6.0", "text": "에이전트 실행 환경을 합치고 오래된 API를 없앴습니다."}], "items": [{"name": "StarRocks", "version": "4.2.1", "date": "2026-12-22", "layer": "engine", "head": "함수로 감싼 날짜 조건도\n파일을 건너뛴다", "changed": "year(dt), date_trunc() 같은 조건에서도 Iceberg 데이터 파일을 걸러냅니다. format-version 4 테이블도 읽고 씁니다.", "detail": "year(dt), date_trunc() 처럼 컬럼을 함수로 감싼 조건에서도 Iceberg 데이터 파일을 걸러냅니다. format-version 4 테이블을 읽고 쓰며, 파티션 스펙이 바뀐 테이블의 타임트래블 질의 등에서 결과가 틀릴 수 있던 문제를 고쳤습니다.", "who": "Iceberg 외부 카탈로그나 shared-data 클러스터를 쓰는 곳", "check": "일부 질의 결과가 달라질 수 있으니 업그레이드 전후를 비교하세요.", "check_detail": "일부 질의 결과가 달라질 수 있으니 업그레이드 전후를 비교하세요. lake_enable_txn_vlog_group 과 lake_enable_batch_publish_multi_table 은 순차 업그레이드 때 지킬 순서가 있습니다. Iceberg에 쓰는 파일의 컬럼 통계 기본값은 truncate(16) 으로 바뀝니다.", "links": [{"label": "4.2.1 릴리스 노트", "url": "https://github.com/StarRocks/starrocks/releases/tag/4.2.1"}]}, {"name": "Apache Polaris", "version": "1.10.0", "date": "2026-12-25", "layer": "table", "head": "realm마다\n다른 인가 방식을 쓴다", "changed": "OPA나 Ranger 설정을 realm별로 나눌 수 있고, JWT가 아닌 외부 토큰도 받습니다.", "who": "Polaris를 Iceberg REST 카탈로그로 쓰는 곳", "check": "AWS 카탈로그의 endpoint가 http(s)로 시작하는 전체 주소인지 확인하세요. 아니면 카탈로그 수정이 막힙니다.", "links": [{"label": "1.10.0 릴리스", "url": "https://github.com/apache/polaris/releases/tag/apache-polaris-1.10.0"}, {"label": "변경 기록", "url": "https://github.com/apache/polaris/blob/main/CHANGELOG.md"}]}, {"name": "OpenViking", "version": "0.6.0", "date": "2026-12-24", "layer": "agent", "head": "대화 속 이미지까지\n기억으로 남긴다", "changed": "세션의 이미지를 기억과 함께 보관하고, 에이전트 실행 환경 SuperAgent를 본 저장소에 합쳤습니다.", "who": "OpenViking을 에이전트의 컨텍스트 저장소로 쓰는 곳", "check": "search/recall과 rules/compile API가 없어졌습니다. 호출하는 코드를 먼저 바꾸세요.", "check_detail": "/api/v1/search/recall 은 /api/v1/search/search(mode: \"context\")로, /api/v1/rules/compile 은 /api/v1/compile 로 바꿉니다. PostgreSQL 연결 풀 기본값이 크게 늘어 DB 최대 연결 수도 확인해야 합니다.", "links": [{"label": "0.6.0 릴리스 노트", "url": "https://github.com/volcengine/OpenViking/releases/tag/v0.6.0"}]}, {"name": "MCP Python SDK", "version": "2.4.1", "date": "2026-12-21", "layer": "agent", "head": "도구 호출을\n미들웨어로 검사한다", "changed": "호출을 살펴보고 바꾸거나 거부하는 미들웨어와, 바로 쓰는 OAuth 클라이언트가 들어왔습니다. 미들웨어는 잠정 기능입니다.", "who": "MCP 서버에 인증, 감사, 호출 통제를 붙이려는 곳", "check": "Python 3.10 지원이 끝났고 OAuthClientProvider는 사용 중단 예정입니다.", "links": [{"label": "2.4.0 릴리스 노트", "url": "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0"}, {"label": "2.4.1 릴리스 노트", "url": "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.1"}]}, {"name": "NVIDIA Auto Ontology", "version": "1.5.0", "date": "2026-12-22", "layer": "metadata", "head": "확인되지 않은 조인을\nSQL에 표시한다", "changed": "조인마다 선택 근거를 남기고, 데이터로 뒷받침되지 않은 조인은 SQL 주석으로 에이전트에 알립니다.", "who": "온톨로지로 Text-to-SQL의 조인 경로를 정하려는 곳", "check": "Oracle과 Microsoft Fabric 연결이 추가됐습니다. 쓰는 엔진을 지원하는지 먼저 확인하세요.", "links": [{"label": "1.5.0 릴리스", "url": "https://github.com/NVIDIA/auto-ontology/releases/tag/v1.5.0"}]}, {"name": "Dagster", "version": "1.13.35", "date": "2026-12-18", "layer": "orchestration", "head": "재시도에서 빠지던\n동적 단계를 고쳤다", "changed": "시작 전이던 동적 단계가 재시도에서 빠지던 문제와, asset check가 중복 실행되던 문제를 고쳤습니다.", "who": "선언형 자동화와 동적 파티션을 쓰는 곳", "check": "Helm 차트의 내장 Redis가 7.4.3으로 올라가, 이전 차트로 되돌리려면 저장 볼륨을 지워야 합니다.", "links": [{"label": "1.13.35 릴리스 노트", "url": "https://github.com/dagster-io/dagster/releases/tag/1.13.35"}]}], "deep": {"title": "Polaris 1.8에서 1.9로 올리기", "layer": "table", "lead": "1.8.0까지 영향을 주는 CVE-2026-130019가 1.9.0에서 고쳐졌습니다. 그만큼 위치 검사가 엄격해집니다.", "steps": [{"title": "DB 스키마를 v6으로 먼저 올린다", "short": "버전이 맞지 않으면 realm의 첫 요청부터 실패합니다.", "text": "관계형 JDBC 저장소를 쓰면 1.9.0을 띄우기 전에 스키마를 v6으로 올려야 합니다. 이전 버전 스키마를 임시로 받아 주던 기능이 없어져, 버전이 맞지 않는 realm은 첫 요청부터 실패합니다."}, {"title": "테이블 위치를 점검한다", "short": "네임스페이스 밖에 있는 테이블은 커밋과 자격 증명 발급이 403으로 막힙니다.", "text": "ALLOW_UNSTRUCTURED_TABLE_LOCATION=false(기본값)에서는 네임스페이스 위치 밖의 테이블을 커밋하거나 자격 증명을 발급할 때 403을 돌려줍니다.", "points": ["메타데이터의 위치가 Polaris에 기록된 값과 다르면 테이블을 읽을 수 없습니다.", "write.data.path 나 write.metadata.path 가 테이블 위치 밖이면 새로 만들거나 등록할 수 없습니다."]}, {"title": "목록 API 클라이언트를 확인한다", "short": "페이지 나누기가 기본이 됩니다. next-page-token을 끝까지 따라가세요.", "text": "LIST_PAGINATION_ENABLED 기본값이 true 로 바뀝니다. 페이지 크기를 지정하는 클라이언트는 next-page-token을 끝까지 따라가야 전체 목록을 받습니다."}, {"title": "S3 저장소 설정은 그대로 두고 올린다", "short": "순차 업그레이드 중 구버전 노드가 새 설정값을 지울 수 있습니다.", "text": "구버전 노드는 새로 생긴 credentialVendingMechanism 을 몰라 저장할 때 빼 버립니다. 모든 노드를 올릴 때까지 S3 저장소 설정을 바꾸지 않습니다."}, {"title": "오래된 테이블을 한 번 커밋한다", "short": "1.3.0 이전에 마지막으로 커밋된 테이블은 다음 커밋부터 보호됩니다.", "text": "1.3.0 이전에 마지막으로 커밋된 테이블은 위치 기록이 없어 다음 커밋 전까지 보호되지 않습니다. 그 커밋에서 모든 위치를 검사하므로, 허용 위치를 벗어난 테이블은 실패할 수 있습니다."}], "links": [{"label": "Polaris 변경 기록", "url": "https://github.com/apache/polaris/blob/main/CHANGELOG.md"}, {"label": "CVE-2026-130019", "url": "https://www.cve.org/CVERecord?id=CVE-2026-130019"}]}, "repos": [{"name": "gogoymh/ontology-anything", "url": "https://github.com/gogoymh/ontology-anything", "short": "문서, 이미지, 음성에서 출처가 붙은 온톨로지를 뽑습니다. HWP도 읽습니다.", "text": "문서, 이미지, 음성에서 출처가 붙은 온톨로지를 뽑는 Rust 도구입니다. HWP를 지원하고 한국어 개체 추출 F1을 0.880으로 밝혔습니다. Apache-2.0."}, {"name": "aws-samples/sample-ontology-builder", "url": "https://github.com/aws-samples/sample-ontology-builder", "short": "DB와 문서로 온톨로지를 만들고, 검증된 SQL로 질문에 답하는 예제입니다.", "text": "DB와 문서로 온톨로지를 만들고, 검증된 SQL과 근거를 붙여 자연어 질문에 답하는 예제입니다. Amazon Bedrock 기반입니다."}, {"name": "contrastdata/lakeserve", "url": "https://github.com/contrastdata/lakeserve", "short": "Rust로 만든 Iceberg용 SQL 엔진입니다. Spark Connect와 호환됩니다.", "text": "Rust로 만든 Iceberg용 SQL 엔진입니다. Spark Connect와 호환되며 12월 3일 공개됐습니다. Apache-2.0."}]};
+const W = 1920, H = 1080, X = 850, TW = 960;
+const INK = '#12242C', MUTE = '#5A6E77', BG = '#E9EFF0', LINE = '#C3D0D4';
+const KR = 'Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif', MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
+// 아래층부터 위층 순서. c = 면 색, t = 밝은 바탕 위 글자색
+const LAYERS = [
+  {k:'storage', n:'저장소', c:'#3B6EA5', t:'#2C5A8C'},
+  {k:'table',   n:'테이블 · 카탈로그', c:'#0E9A9C', t:'#0B7072'},
+  {k:'engine',  n:'엔진 · 스트리밍', c:'#E2572B', t:'#B83F18'},
+  {k:'orchestration', n:'실행 · 오케스트레이션', c:'#8C5BB0', t:'#744597'},
+  {k:'metadata', n:'메타데이터 · 의미', c:'#E3AC1F', t:'#86610A'},
+  {k:'agent',   n:'API · 에이전트', c:'#2F8F5B', t:'#22703F'}];
+const layerIx = k => Math.max(0, LAYERS.findIndex(l => l.k === k));
+
+const S = [{type:'cover', d:5}, {type:'top', d:8.5}];
+DATA.items.forEach((it, i) => S.push({type:'item', d:8, it, i, layer:layerIx(it.layer)}));
+if (DATA.deep) S.push({type:'deep', d:11, layer:layerIx(DATA.deep.layer)});
+if ((DATA.repos || []).length) S.push({type:'repos', d:8});
+S.push({type:'end', d:7});
+let acc = 0; for (const s of S) { s.t0 = acc; acc += s.d; }
+const DUR = acc;
+
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const out = p => 1 - Math.pow(1 - clamp(p), 4);
+const seg = (t, a, d) => out((t - a) / d);
+const font = (w, s, f = KR) => `${w} ${s}px ${f}`;
+const overflow = new Set();
+
+function wrap(txt, maxW) {
+  const lines = [];
+  for (const para of String(txt).split('\n')) {
+    let cur = '';
+    for (const word of para.split(' ')) {
+      const nxt = cur ? cur + ' ' + word : word;
+      if (g.measureText(nxt).width <= maxW) { cur = nxt; continue; }
+      if (cur) lines.push(cur);
+      cur = word;
+      while (g.measureText(cur).width > maxW) { let n = cur.length - 1; while (n > 1 && g.measureText(cur.slice(0, n)).width > maxW) n--; lines.push(cur.slice(0, n)); cur = cur.slice(n); }
+    }
+    lines.push(cur);
+  }
+  return lines;
+}
+// 글자 크기를 줄여 maxLines 안에 넣는다. 최소 크기에서도 안 되면 자르고 overflow 에 남긴다
+function block(txt, x, y, {w = TW, size, min, lines = 2, weight = 500, lh = 1.4, color = INK, f = KR}) {
+  let s = size, L;
+  for (;;) { g.font = font(weight, s, f); L = wrap(txt, w); if (L.length <= lines || s <= min) break; s -= 2; }
+  // 마지막 줄에 단어 하나만 남으면 폭을 조금 좁혀 줄 길이를 맞춘다
+  if (L.length > 1 && L.length <= lines && !String(txt).includes('\n')) for (let q = w; q > w * .6 && g.measureText(L[L.length - 1]).width < w * .3; q -= 24) { const M = wrap(txt, q); if (M.length > L.length) break; L = M; }
+  if (L.length > lines) { overflow.add(String(txt).slice(0, 40)); L = L.slice(0, lines); L[lines - 1] = L[lines - 1].slice(0, -1) + '…'; }
+  g.fillStyle = color; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  L.forEach((l, i) => g.fillText(l, x, y + s * .86 + i * s * lh));
+  return y + (L.length - 1) * s * lh + s * 1.16;
+}
+function enter(t, delay, fn) { const p = seg(t, delay, .7); if (p <= 0) return; g.save(); g.globalAlpha *= p; g.translate((1 - p) * 60, 0); fn(p); g.restore(); }
+const mix = (a, b, p) => { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+const quad = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); };
+
+// 왼쪽의 여섯 층. on[k] = 0(쉼)~1(지금 이야기하는 층)
+function stack(on, drop, lit) {
+  const cx = 300, hw = 205, dp = 84, th = 40;
+  LAYERS.forEach((l, k) => {
+    const a = on[k], p = drop[k]; if (p <= 0) return;
+    const x = cx + a * 46, y = 872 - k * 118 - (1 - p) * 420;
+    const c = mix(mix(l.c, '#CBD7DA', .72), l.c, Math.max(a, lit));
+    g.save(); g.globalAlpha = p;
+    quad([[x - hw, y], [x, y + dp], [x, y + dp + th], [x - hw, y + th]], mix(c, '#12242C', .16));
+    quad([[x, y + dp], [x + hw, y], [x + hw, y + th], [x, y + dp + th]], mix(c, '#12242C', .32));
+    quad([[x - hw, y], [x, y - dp], [x + hw, y], [x, y + dp]], c);
+    g.font = font(a > .5 ? 800 : 600, 25); g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillStyle = mix(MUTE, l.t, Math.max(a, lit)); g.fillText(l.n, x + hw + 18, y + th / 2);
+    g.restore();
+  });
+}
+
+function draw(t) {
+  t = clamp(t, 0, DUR - 1e-4);
+  const i = S.findIndex(s => t < s.t0 + s.d), s = S[i], lt = t - s.t0, prev = S[i - 1];
+  g.globalAlpha = 1; g.fillStyle = BG; g.fillRect(0, 0, W, H);
+  const mv = seg(lt, 0, .8), on = LAYERS.map((_, k) => { const a = prev && prev.layer === k ? 1 : 0, b = s.layer === k ? 1 : 0; return a + (b - a) * mv; });
+  const allLit = x => x && (x.type === 'cover' || x.type === 'end' || x.type === 'top' || x.type === 'repos') ? 1 : 0;
+  const lit = allLit(prev || s) + (allLit(s) - allLit(prev || s)) * mv;
+  stack(on, LAYERS.map((_, k) => s.type === 'cover' ? seg(lt, .1 + k * .16, .75) : 1), lit);
+  const fade = i < S.length - 1 ? clamp((s.d - lt) / .3) : 1;
+  g.save(); g.globalAlpha = fade; SCENE[s.type](lt, s); g.restore();
+  if (s.type !== 'cover') {
+    g.fillStyle = MUTE; g.font = font(600, 22); g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillText('기준기술트렌드', X, 1032);
+    g.font = font(500, 22, MONO); g.textAlign = 'right'; g.fillText(DATA.date, X + TW, 1032);
+  }
+}
+const rule = (y, p, c = LINE) => { g.fillStyle = c; g.fillRect(X, y, TW * p, 2); };
+
+const SCENE = {
+  cover(t) {
+    enter(t, .7, () => block('기준기술트렌드', X, 330, {size:140, min:100, lines:1, weight:900}));
+    enter(t, 1.0, () => block('데이터 플랫폼과 AI 데이터 기술의 한 주', X, 520, {size:46, min:36, lines:1, weight:500, color:MUTE}));
+    enter(t, 1.3, () => { rule(640, seg(t, 1.3, 1), INK); block(DATA.period.join('  ~  '), X, 672, {size:38, min:30, lines:1, weight:700, f:MONO}); });
+  },
+  top(t) {
+    enter(t, .2, () => block('이번 주 핵심', X, 120, {size:72, min:60, lines:1, weight:900}));
+    DATA.top3.forEach((x, k) => enter(t, .7 + k * .9, () => {
+      const y = 272 + k * 246; rule(y, 1);
+      block(x.title, X, y + 30, {size:50, min:36, lines:1, weight:800});
+      block(x.text, X, y + 106, {size:34, min:28, lines:2, color:MUTE, lh:1.45});
+    }));
+  },
+  item(t, s) {
+    const it = s.it, l = LAYERS[s.layer];
+    enter(t, .25, () => { block(it.name, X, 104, {size:76, min:48, lines:1, weight:900}); });
+    enter(t, .4, () => { block(it.version + '   ' + it.date, X, 206, {size:36, min:28, lines:1, weight:700, color:l.t, f:MONO}); });
+    enter(t, .7, () => { g.fillStyle = l.c; g.fillRect(X, 300, 10, 176); block(it.head, X + 40, 296, {w:TW - 40, size:66, min:46, lines:2, weight:800, lh:1.32}); });
+    enter(t, 1.5, () => block(it.changed, X, 528, {size:35, min:28, lines:4, lh:1.5}));
+    enter(t, 2.6, () => { rule(772, 1); block('살펴볼 점', X, 800, {size:28, min:28, lines:1, weight:800, color:l.t}); block(it.check, X, 848, {size:32, min:26, lines:3, color:INK, lh:1.45}); });
+  },
+  deep(t, s) {
+    const d = DATA.deep, l = LAYERS[s.layer], n = d.steps.length, h = Math.min(150, 700 / n);
+    enter(t, .2, () => block(d.title, X, 96, {size:62, min:44, lines:1, weight:900}));
+    enter(t, .5, () => block(d.lead, X, 184, {size:32, min:26, lines:2, color:MUTE, lh:1.4}));
+    d.steps.forEach((x, k) => enter(t, .9 + k * .7, () => {
+      const y = 292 + k * h; rule(y, 1);
+      g.font = font(800, 40, MONO); g.fillStyle = l.t; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(String(k + 1), X, y + 56);
+      block(x.title, X + 64, y + 18, {w:TW - 64, size:36, min:28, lines:1, weight:800});
+      block(x.short, X + 64, y + 70, {w:TW - 64, size:28, min:24, lines:1, color:MUTE});
+    }));
+  },
+  repos(t) {
+    enter(t, .2, () => block('주목할 저장소', X, 120, {size:72, min:60, lines:1, weight:900}));
+    DATA.repos.slice(0, 3).forEach((r, k) => enter(t, .6 + k * .8, () => {
+      const y = 272 + k * 246; rule(y, 1);
+      block(r.name, X, y + 32, {size:40, min:26, lines:1, weight:700, f:MONO});
+      block(r.short || r.text, X, y + 100, {size:33, min:26, lines:2, color:MUTE, lh:1.45});
+    }));
+  },
+  end(t) {
+    enter(t, .2, () => block('이번 주 기준기술트렌드', X, 120, {size:66, min:50, lines:1, weight:900}));
+    const L = DATA.items, h = Math.min(92, 640 / L.length);
+    L.forEach((it, k) => enter(t, .5 + k * .12, () => {
+      const y = 262 + k * h, l = LAYERS[layerIx(it.layer)];
+      g.fillStyle = l.c; g.fillRect(X, y + 6, 10, h - 26);
+      block(it.name, X + 34, y + 4, {w:560, size:40, min:28, lines:1, weight:700});
+      g.font = font(700, 32, MONO); g.fillStyle = l.t; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillText(it.version, X + TW, y + 40);
+    }));
+    enter(t, 1.8, () => block('원문 링크와 자세한 내용은 보고서에 있습니다', X, 930, {size:30, min:26, lines:1, color:MUTE}));
+  }
+};
+
+// 재생기
+const $ = id => document.getElementById(id), ch = $('chapters');
+let t = 0, playing = true, loop = true, last = null;
+S.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `장면 ${i + 1}`); b.append(document.createElement('i')); b.onclick = () => go(s.t0); ch.append(b); });
+const mmss = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
+function ui() { $('play').textContent = playing ? '일시정지' : '재생'; $('clock').textContent = `${mmss(t)} / ${mmss(DUR)}`; S.forEach((s, i) => ch.children[i].firstChild.style.setProperty('--p', clamp((t - s.t0) / s.d) * 100 + '%')); }
+function go(v) { t = clamp(v, 0, DUR); draw(t); ui(); }
+function set(p) { if (p && t >= DUR) t = 0; playing = p; last = null; ui(); }
+const at = () => S.findIndex(s => t < s.t0 + s.d);
+const step = n => { const i = at() < 0 ? S.length - 1 : at(); go(S[clamp(i + n, 0, S.length - 1)].t0 + (playing ? 0 : 3)); };
+function tick(now) { if (playing) { if (last != null) t += Math.min(.1, (now - last) / 1000); last = now; if (t >= DUR) { if (loop) t = 0; else { t = DUR; playing = false; } } draw(t); ui(); } requestAnimationFrame(tick); }
+$('play').onclick = cv.onclick = () => set(!playing);
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('loop').onclick = e => { loop = !loop; e.target.textContent = loop ? '반복 켬' : '반복 끔'; e.target.setAttribute('aria-pressed', loop); };
+const full = () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen();
+$('full').onclick = full;
+addEventListener('keydown', e => { if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; if (e.key === ' ') { e.preventDefault(); set(!playing); } else if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key.toLowerCase() === 'f') full(); });
+function size() { const r = $('stage').getBoundingClientRect(), k = Math.min((r.width - 32) / W, (r.height - 20) / H); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; }
+addEventListener('resize', size); document.addEventListener('fullscreenchange', size); size();
+const sample = JSON.stringify(DATA) + LAYERS.map(l => l.n).join('') + '기준기술트렌드이번주핵심살펴볼점주목할저장소원문링크';
+const ready = Promise.all([...[500, 600, 700, 800, 900].map(w => document.fonts.load(font(w, 40), sample)), ...[500, 700, 800].map(w => document.fonts.load(font(w, 40, MONO), sample))]).catch(() => {}).then(() => {});
+window.__motion = {ready, duration:DUR, width:W, height:H, scenes:S.map(({type, t0, d}) => ({type, t0, d})), frame(v) { playing = false; draw(v); return cv.toDataURL('image/jpeg', .92); },
+  overflow() { playing = false; for (const s of S) draw(s.t0 + s.d * .7); return [...overflow]; }};
+Promise.race([ready, new Promise(r => setTimeout(r, 2500))]).then(() => { draw(0); ui(); requestAnimationFrame(tick); });
+})();
+</script>
+</body>
+</html>
