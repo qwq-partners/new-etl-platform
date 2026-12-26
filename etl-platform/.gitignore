@@ -1,0 +1,42 @@
+# 실행 산출물 — 원천 식별자·값이 들어갈 수 있으므로 커밋하지 않는다.
+# evidence.schema.json 은 **산출물이 아니라 계약**이므로 반드시 추적한다.
+evidence.json
+evidence-*.json
+*-evidence.json
+*evidence*.log
+g0-0*-evidence-*
+*.rejected.json
+# child manifest 사이드카 — 실행 산출물이다(g0-child-contract.md).
+# 증거의 일부지만 원천 식별자·호스트 정보가 들어가므로 커밋하지 않는다.
+*.manifest.json
+!evidence.schema.json
+!g0-0-evidence.schema.json
+# 로컬 측정 기록은 산출물이 아니라 **측정 사실**이므로 추적한다
+!evidence/
+!evidence/*.json
+
+# 아카이브(트리가 그대로 있으므로 중복)
+*.tar.gz
+
+# 로컬 설정
+.env
+*.local.yaml
+suite-test.yaml
+
+# 파이썬
+__pycache__/
+*.pyc
+.venv/
+
+# 편집기·OS
+.DS_Store
+Thumbs.db
+*.swp
+
+# G0-0B1 빌드 산출물
+g0-0b1-connection-provider/build/
+*.jar
+g0-0b1-evidence.json
+
+# 배포용 zip — 커밋하지 않는다(내용이 저장소 자신이다)
+new-etl-platform-*.zip
