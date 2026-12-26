@@ -3,6 +3,21 @@
 규범은 [`etl-platform-target-architecture-v1.2.4.md`](etl-platform-target-architecture-v1.2.4.md) 에 있다.
 이 파일은 어떻게 거기까지 왔는지의 기록이며, 현재 규칙의 근거로 인용하지 않는다.
 
+## 저장소 재편 (2026-12-26) — 규범 변경 0건 · 위치만 이동
+
+저장소(`qwq-partners/new-etl-platform`)를 신규 기술 탐색 프로젝트 모음으로 운영하기로 하면서, ETL 플랫폼
+파일 109개를 `git mv` 로 `etl-platform/` 에 옮겼다. 저장소 이름은 그대로다.
+
+- 101개는 내용 그대로 옮겼다(rename 100%). `*.md` 가 아닌 파일(코드·스키마·SQL·lock 등) 61개와, 경로를 고칠
+  곳이 없던 문서 40개(과거 기록 포함)다. A·P 규범과 하네스 코드는 바뀌지 않았고 harness digest 도 `87aff5bb…` 그대로다.
+- 8개는 경로와 명령만 새 위치에 맞췄다. README, HANDOFF, 이 CHANGELOG, runbook, probe README, child contract,
+  반입 안내, 10차 요청서다. 실행 위치는 이제 `~/g0/repo/etl-platform` 이다.
+- ETL 의 `.gitignore` 규칙은 `etl-platform/.gitignore` 로 옮겨 이 폴더 안에서만 적용된다. 루트 `.gitignore` 에는
+  공통 규칙만 남겼다.
+- 재편 전 main 에서는 루트에 추가된 트렌딩 파일이 harness manifest 에 선언되지 않아 `g0-harness-manifest.py` 가
+  실패했다. 검사기가 `git ls-files` 를 이 폴더에서 돌리므로 이동으로 해소됐다.
+- 과거 기록의 경로는 당시 저장소 루트 기준이며 고치지 않았다.
+
 ## v1.2.3.1 → v1.2.4 (2026-08-30)
 
 근거: [`etl-platform-a-revision-request-ui.md`](etl-platform-a-revision-request-ui.md) —

@@ -7,7 +7,17 @@
   회귀 576건은 이 커밋에서 측정한 값이다)
 - 저장소: `git@github.com:qwq-partners/new-etl-platform.git` — **9차 때와 달리 public 이다**
   (사내 반입 편의를 위한 결정, 2026-08-31). 읽기에 인증이 필요 없다
-- 리뷰 결과 파일명(제안): `etl-platform-v2.0-codex-tenth-cross-review.md`
+- 리뷰 결과 파일명(제안): `etl-platform/etl-platform-v2.0-codex-tenth-cross-review.md` (저장소 루트 기준 경로)
+- **2026-12-26 추가: 경로 기준.** 저장소를 신규 기술 탐색 프로젝트 모음으로 재편하면서 ETL 파일 전부를 `git mv` 로
+  `etl-platform/` 아래로 옮겼다.
+  - main 최신에서는 이 요청서의 파일 경로를 모두 `etl-platform/` 기준으로 읽는다(위 결과 파일명만 저장소 루트 기준).
+    코드 기준 커밋 `1b4c48e` 에서는 같은 파일이 저장소 루트에 있다.
+  - §7 블록은 저장소 루트에서 시작한다. 첫 줄이 `cd etl-platform` 이다.
+  - 코드·스키마·SQL·lock 은 바뀌지 않았다. harness digest 는 `1b4c48e` 와 같은 `87aff5bb…` 다. 경로·명령을 고친 것은
+    문서 8개뿐이다(`etl-platform/CHANGELOG.md` 맨 위 항목). 확인(저장소 루트에서):
+    `git diff -M --name-status 1b4c48e main -- . ':!*.md' ':!github-*'` → 전부 R100, `.gitignore` 만 A/M.
+  - `1b4c48e` 이후 main 에는 이 요청서·정정 커밋 말고도 재편 커밋과 루트 `github-*` 폴더의 트렌딩 커밋이 있다.
+    `github-*` 폴더는 이 리뷰의 대상이 아니다.
 
 ---
 
@@ -312,6 +322,8 @@ PR #1 은 이미 merged 이므로 **원문을 지우지 않고 머리에 정정 
 
 ## 6. 읽는 순서
 
+경로는 모두 `etl-platform/` 기준이다(저장소 루트의 `README.md` 는 ETL 문서가 아니다).
+
 ```
 README.md                                     현재 상태표 · 문서 지도
 HANDOFF.md                                    §2 규율 · §6 하지 말 것 · §8 다음에 할 일
@@ -348,6 +360,7 @@ versions.lock                                 판본 고정 (이 회차에서 �
 ## 7. 회귀 시험 돌리는 법
 
 ```bash
+cd etl-platform                                        # 2026-12-26 재편 — ETL 파일은 이 폴더
 python3 g0-normalize-tests.py                          # 235
 python3 g0-axes-tests.py                               # 127
 python3 g0-b1-analyzer-tests.py                        #  65

@@ -1,6 +1,6 @@
 # GitHub 트렌딩 TOP 10 모션 그래픽
 
-`github-weekly-trending/`, `github-monthly-trending/`, `github-trending-tools/` 세 폴더는 ETL 플랫폼 문서와 무관한 별도 작업이다.
+`github-weekly-trending/`, `github-monthly-trending/`, `github-trending-tools/` 세 폴더는 이 저장소(신규 기술 탐색 프로젝트 모음)의 "GitHub 트렌딩 TOP 10" 프로젝트다. 다른 프로젝트 폴더(`etl-platform/` 등)와 독립이며, 저장소 공통 규칙은 루트 `CLAUDE.md`에 있다.
 이 폴더들을 다루기 전에 `github-trending-tools/HANDOFF.md`를 읽는다. 배경, 결정 이력, HTML 구조, 예약 작업, 도구 사용법이 거기 있다.
 
 - 세 폴더 밖의 파일은 고치지 않는다.

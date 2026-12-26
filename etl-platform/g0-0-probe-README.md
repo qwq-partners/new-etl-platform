@@ -40,6 +40,7 @@
 잃으므로 그대로 자동화하지 않는다.
 
 ```bash
+# (cwd) 저장소의 etl-platform/ 폴더에서 실행한다 — 2026-12-26 재편 이후 ETL 파일은 이 폴더에 있다.
 # (0-a) 이 블록에서 쓰는 변수를 먼저 정의한다. 정의 없이 쓰면 빈 문자열로 접속을 시도한다.
 export ORA_USER='ETL_USER'                     # 접속 계정
 export ORA_TNS='//dbhost:1521/SVC'             # easy connect 또는 tnsnames alias
@@ -190,6 +191,7 @@ M1 수정 뒤 로그에서 `{"probe":...}` / `PROBE {...}`와 child completion �
 1. M1/M3 수정과 synthetic negative suite 통과 뒤 산출물을 `g0_0_evidence` 레코드로 정규화한다. 현재 normalizer 결과는 판정 증거로 수용하지 않는다.
 
 ```bash
+# etl-platform/ 에서 실행한다(2026-12-26 재편)
 python3 g0-normalize.py --report-id "$(date -u +G0-0-%Y%m%dT%H%M%SZ)" --profile CORP_POC \
     --a g0-0a.log --b0 b0.json --b1 g0-0b1-connection-provider/g0-0b1-evidence.json \
     --c00 c00.log --c-suite g0-0c-counterexamples/evidence.json \
