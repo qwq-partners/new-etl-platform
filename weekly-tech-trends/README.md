@@ -10,4 +10,5 @@
 
 | 기준일 | 글 | 보고서 | 모션 그래픽 | 이번 주 핵심 |
 |---|---|---|---|---|
+| 2026-12-27 | [md](2026-12-27.md) | [html](2026-12-27.html) | [motion](2026-12-27-motion.html) | Apache Polaris 1.10.0, Unity Ontology 공개, StarRocks 4.2.1 |
 | 2026-12-26 | [md](2026-12-26.md) | [html](2026-12-26.html) | [motion](2026-12-26-motion.html) | StarRocks 4.2.1, Apache Polaris 1.10.0, OpenViking 0.6.0 |
