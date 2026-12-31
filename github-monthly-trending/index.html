@@ -61,7 +61,7 @@ const W = 1920, H = 1080, RAIL = 420, AX = 486, BX = 1056, BW = 784, MC = (RAIL 
 const INK = '#F7F7FB', MUTE = '#9AA0BC', BG = '#06070D', SOFT = '#C9CDE0';
 const KR = 'Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
 const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
-const LANG = {TypeScript:'#3178C6', JavaScript:'#F1E05A', Python:'#4B8BBE', Rust:'#DEA584', 'C++':'#F34B7D', Go:'#00ADD8', Shell:'#89E051', Java:'#B07219', C:'#A8B9CC', 'C#':'#178600', Swift:'#F05138', Kotlin:'#A97BFF', Zig:'#EC915C', 'Jupyter Notebook':'#DA5B0B', HTML:'#E34C26'};
+const LANG = {TypeScript:'#3178C6', JavaScript:'#F1E05A', Python:'#4B8BBE', Rust:'#DEA584', 'C++':'#F34B7D', Go:'#00ADD8', Shell:'#89E051', Java:'#B07219', C:'#A8B9CC', 'C#':'#178600', Swift:'#F05138', Kotlin:'#A97BFF', Zig:'#EC915C', 'Jupyter Notebook':'#DA5B0B', HTML:'#E34C26', Dart:'#00B4AB'};
 const HOT = ['#FFD23F', '#FF4D8D'];
 // 순위별 네온 색 한 쌍
 const TH = {10:['#22D3EE','#3B82F6'], 9:['#FB7185','#F97316'], 8:['#A78BFA','#EC4899'], 7:['#34D399','#22D3EE'], 6:['#FBBF24','#F97316'],
@@ -71,36 +71,36 @@ const PERIOD = 'monthly'; // 'weekly'(주간) 또는 'monthly'(월간). 폴더�
 // ===== DATA:BEGIN =====  갱신할 때 이 구간만 바꾼다 (README의 갱신 절차 참고)
 // SNAPSHOT: 기준일. REPOS: 기간 중 받은 스타 순 10위 → 1위 순서(주간은 week, 월간은 month 필드에 받은 스타 수). head의 [ ] 안은 자막 강조 구간(최대 2줄, \n으로 줄바꿈)
 // motif: funnel, shield, wireframe, chat, tree, graph, rewind, bars(motifLabels 3개), layers, fleet, terminal, chip, database, lock, spark, cube
-const SNAPSHOT = '2026.12.14';
+const SNAPSHOT = '2026.12.31';
 const REPOS = [
- {rank:10, owner:'kajisho5', name:'ffmpeg-skill', lang:'Python', month:11037, total:16732, chip:'에이전트용 영상 편집', motif:'layers',
-  head:'코딩 에이전트를 위한\n[로컬 영상 편집기]',
-  desc:'FFmpeg 도구 41개를 MCP 서버로 묶어 자르기, 자막, 리프레임, 음량 보정, 플랫폼별 내보내기를 처리. 클라우드도 API 키도 필요 없음.'},
- {rank:9, owner:'jingyaogong', name:'minimind', lang:'Python', month:11869, total:76954, chip:'LLM 학습', motif:'chip',
-  head:'[두 시간이면] 나만의\n64M LLM을 처음부터',
-  desc:'64M 크기 언어 모델을 밑바닥부터 2시간 만에 학습시켜 보는 프로젝트.'},
- {rank:8, owner:'anthropics', name:'skills', lang:'Python', month:14288, total:208077, chip:'에이전트 스킬', motif:'cube',
-  head:'[Agent Skills]의\n공개 저장소',
-  desc:'Agent Skills를 모아 둔 Anthropic의 공개 저장소.'},
- {rank:7, owner:'HKUDS', name:'CLI-Anything', lang:'Python', month:14691, total:73534, chip:'에이전트 네이티브 CLI', motif:'terminal',
-  head:'모든 소프트웨어를\n[에이전트 네이티브]로',
-  desc:'"모든 소프트웨어를 에이전트 네이티브로"를 내건 CLI-Anything. 허브는 CLI-Hub(clianything.cc).'},
- {rank:6, owner:'mvanhorn', name:'last30days-skill', lang:'Python', month:16915, total:84457, chip:'에이전트 소셜 검색', motif:'rewind',
-  head:'[최근 30일]의 화제를\n에이전트가 조사',
-  desc:'Reddit, X, YouTube, TikTok, HN, Polymarket 등 15개 이상 소스에서 어떤 주제든 조사하는 AI 에이전트 스킬.'},
- {rank:5, owner:'obra', name:'superpowers', lang:'Shell', month:24211, total:337863, chip:'에이전트 스킬 프레임워크', motif:'spark',
-  head:'[스킬 프레임워크]이자\n소프트웨어 개발 방법론',
-  desc:'에이전트 스킬 프레임워크와 소프트웨어 개발 방법론을 함께 제시하는 프로젝트.'},
- {rank:4, owner:'elementalsouls', name:'Claude-BugHunter', lang:'Python', month:32751, total:38416, chip:'보안 · 버그 헌팅', motif:'shield',
-  head:'Claude Code용\n[버그 헌팅 스킬 묶음]',
-  desc:'스킬 85개, 슬래시 명령 16개, 공개된 리포트 패턴 681건을 24개 핵심 취약점 유형으로 정리한 버그 헌팅·레드팀용 묶음.'},
- {rank:3, owner:'BaaRai', name:'ARTEX', lang:'Go', month:37476, total:41532, chip:'보안 · 침투 테스트', motif:'lock',
+ {rank:10, owner:'mksglu', name:'context-mode', lang:'JavaScript', month:11002, total:45422, chip:'컨텍스트 절감', motif:'funnel',
+  head:'도구 출력을\n[컨텍스트 밖으로]',
+  desc:'코딩 에이전트의 도구 출력을 로컬 샌드박스와 SQLite 검색으로 돌려 컨텍스트를 아끼는 무료 플러그인. 에이전트 11종 지원.'},
+ {rank:9, owner:'kalil0321', name:'reverse-api-engineer', lang:'Python', month:11142, total:16766, chip:'웹사이트 API 추출', motif:'terminal',
+  head:'웹사이트를\n[API 클라이언트]로',
+  desc:'웹사이트의 요청을 분석해 타입이 있는 API 클라이언트를 만든다. Claude Code, Codex, Cursor, OpenCode와 함께 동작.'},
+ {rank:8, owner:'cursor', name:'plugins', lang:'TypeScript', month:11475, total:33710, chip:'Cursor 플러그인', motif:'cube',
+  head:'Cursor 플러그인의\n[규격과 공식 모음]',
+  desc:'Cursor 플러그인 규격과 공식 플러그인 저장소. 개발 도구, 프레임워크, SaaS 제품용 플러그인을 폴더별로 담았다.'},
+ {rank:7, owner:'thesysdev', name:'openui', lang:'TypeScript', month:13209, total:29009, chip:'생성형 UI', motif:'wireframe',
+  head:'모델이 그리는 화면,\n[생성형 UI 표준]',
+  desc:'생성형 UI를 위한 개방형 표준을 내건 프레임워크. 모델 출력을 스트리밍하며 React, Vue, SwiftUI 등의 화면으로 그린다.'},
+ {rank:6, owner:'Leonxlnx', name:'cinetic', lang:'TypeScript', month:14739, total:16709, chip:'모션 디자인 스킬', motif:'layers',
+  head:'코딩 에이전트가 만드는\n[시네마틱 출시 영상]',
+  desc:'코딩 에이전트의 연출로 출시 영상과 모션 디자인을 코드로 만드는 스킬. 대본, 애니메이션, 음악 편집, 내보내기 확인을 돕는다.'},
+ {rank:5, owner:'VoltAgent', name:'awesome-design-md', lang:'—', month:20045, total:149709, chip:'DESIGN.md 모음', motif:'tree',
+  head:'에이전트가 읽는\n[디자인 시스템 문서]',
+  desc:'유명 브랜드의 디자인 시스템을 분석한 DESIGN.md 모음. 프로젝트에 하나 넣으면 코딩 에이전트가 어울리는 UI를 만든다.'},
+ {rank:4, owner:'BitterSecurity', name:'Decepticon', lang:'Python', month:24528, total:32822, chip:'보안 · 레드팀', motif:'shield',
+  head:'레드팀을 위한\n[자율 해킹 에이전트]',
+  desc:'정찰부터 침투, 권한 상승까지 공격 흐름을 수행하는 레드팀용 자율 에이전트. 서면 허가를 받은 시스템에만 쓰라고 안내한다.'},
+ {rank:3, owner:'BaaRai', name:'ARTEX', lang:'Go', month:34314, total:60556, chip:'보안 · 침투 테스트', motif:'lock',
   head:'[AI 자율 침투 테스트]\n시스템',
   desc:'셀프 호스팅, 모델 비종속, 증거 기반 결과를 내세운 침투 테스트 시스템. Autumn-27/ARTEX의 커뮤니티 후속판(AGPL-3.0).'},
- {rank:2, owner:'pingdotgg', name:'t3code', lang:'TypeScript', month:40460, total:100607, chip:'코딩 에이전트 원격 조작', motif:'wireframe',
-  head:'PC든 폰이든 어디서나\n[Claude Code와 Codex 조종]',
-  desc:'Claude Code, Codex 등을 어떤 컴퓨터나 휴대폰에서든 다루게 해 주는 도구.'},
- {rank:1, owner:'stablyai', name:'orca', lang:'TypeScript', month:56134, total:182821, chip:'에이전트 오케스트레이션', motif:'fleet',
+ {rank:2, owner:'ccch1mneyyy', name:'dsh-Go', lang:'Dart', month:53636, total:86901, chip:'모바일 에이전트 앱', motif:'chat',
+  head:'코딩 에이전트를\n[주머니 속으로]',
+  desc:'DeepSeek Harness, Claude Code, Codex, Antigravity 등을 휴대폰에서 직접 돌리거나 내 컴퓨터를 원격으로 조작하는 앱.'},
+ {rank:1, owner:'stablyai', name:'orca', lang:'TypeScript', month:81784, total:227696, chip:'에이전트 오케스트레이션', motif:'fleet',
   head:'내 구독 그대로,\n[에이전트 함대]를 굴린다',
   desc:'Claude Code, Grok, Agy, Codex 등 이미 쓰는 구독으로 여러 봇을 동시에 운영. 데스크톱, 모바일, 원격 런타임 지원.'}
 ];
